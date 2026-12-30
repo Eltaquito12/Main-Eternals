@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Vault Multi-Cuenta Eternals | Steal The Brainrot</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131824;
+      --card-alt: #0f141e;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #4f46e5;
+      --indigo-hover: #6366f1;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 5rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; }
+    input, select, textarea {
+      background: #090d16;
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--indigo-hover);
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 1rem; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      width: 2.75rem; height: 2.75rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, #6366f1, #9333ea);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.1rem; color: var(--amber); font-weight: 800; }
+    .badge-sub {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      margin-top: 0.15rem;
+    }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .btn {
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-indigo { background: rgba(79, 70, 229, 0.22); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.45); }
+    .btn-indigo-solid { background: var(--indigo); color: #fff; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .btn-emerald { background: var(--emerald-hover); color: #fff; }
+    .btn-slate { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border-light); }
+    .btn-rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.75rem;
+    }
+    .tab-btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .tab-btn.active { background: var(--indigo); color: #fff; }
+
+    /* Storage Banner & Toast */
+    .storage-pill {
+      font-size: 0.72rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .storage-ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .storage-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    #toast-container {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+    .toast {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 0.75rem 1rem;
+      border-radius: 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.2s ease;
+    }
+    .toast.success { border-color: var(--emerald); background: #064e3b; }
+    .toast.error { border-color: var(--rose); background: #881337; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem 0.9rem;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); }
+    .stat-val { font-size: 1.2rem; font-weight: 800; margin-top: 0.15rem; }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 1024px) {
+      .main-grid { grid-template-columns: 350px 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    .panel-amber { border-color: rgba(245, 158, 11, 0.35); }
+
+    /* Account List */
+    .acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 56vh;
+      overflow-y: auto;
+      margin-top: 0.65rem;
+      padding-right: 0.2rem;
+    }
+    .acc-item {
+      padding: 0.75rem;
+      border-radius: 0.85rem;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .acc-item.selected {
+      background: rgba(79, 70, 229, 0.18);
+      border-color: var(--indigo-hover);
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .progress-track {
+      width: 100%; height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+    .progress-fill { height: 100%; transition: width 0.2s; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    /* Inventory Items */
+    .inv-item {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-top: 0.6rem;
+    }
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      background: #090d16;
+      border: 1px solid var(--border-light);
+      border-radius: 0.6rem;
+      overflow: hidden;
+    }
+    .qty-box button {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0.35rem 0.65rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .qty-box span { padding: 0 0.65rem; font-weight: 800; font-size: 0.85rem; }
+
+    /* Catalog */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 640px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .catalog-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 0.85rem;
+    }
+    .grp-0 { border-left: 4px solid #60a5fa; }
+    .grp-1 { border-left: 4px solid #34d399; }
+    .grp-2 { border-left: 4px solid #fbbf24; }
+    .grp-3 { border-left: 4px solid #f472b6; }
+    .grp-4 { border-left: 4px solid #a78bfa; }
+    .grp-5 { border-left: 4px solid #fb923c; }
+    .grp-6 { border-left: 4px solid #2dd4bf; }
+    .grp-7 { border-left: 4px solid #fb7185; }
+
+    /* Radar */
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+    @media (min-width: 640px) { .radar-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1024px) { .radar-grid { grid-template-columns: repeat(5, 1fr); } }
+    .radar-cell {
+      padding: 0.7rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 1rem;
+      width: 100%;
+      max-width: 480px;
+      padding: 1.15rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">📦</div>
+          <div>
+            <h1>Vault Multi-Cuenta Eternals</h1>
+            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+              <span class="badge-sub">STEAL THE BRAINROT</span>
+              <span id="storage-status-badge" class="storage-pill storage-ok">● Guardado activo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" onclick="openBulkModal()" class="btn btn-indigo">+ Cuentas / Lote</button>
+          <button type="button" onclick="openBackupModal()" class="btn btn-amber">💾 Respaldo / Copiar</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" id="tab-accounts" onclick="switchTab('accounts')" class="tab-btn active">👤 Por Cuenta (Inventario)</button>
+        <button type="button" id="tab-catalog" onclick="switchTab('catalog')" class="tab-btn">📚 Catálogo 77 Eternals</button>
+        <button type="button" id="tab-radar" onclick="switchTab('radar')" class="tab-btn">🧭 Mapa Rápido</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary Strip -->
+  <div class="container">
+    <div id="storage-warning-box" class="hidden" style="margin-top:0.85rem;padding:0.75rem;border-radius:0.8rem;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);font-size:0.8rem;color:#fde68a;">
+      ⚠️ Este visor restringe el almacenamiento permanente del navegador. Tus cambios siguen activos mientras no cierres la pestaña; usa <strong>💾 Respaldo / Copiar</strong> antes de salir para guardar tu código.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Cuentas Totales</div>
+        <div id="stat-accounts" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Eternals Guardados</div>
+        <div id="stat-total-units" class="stat-val" style="color:#34d399;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Únicos Desbloqueados</div>
+        <div id="stat-unique" class="stat-val" style="color:#fbbf24;">0 / 77</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Producción Base Global</div>
+        <div id="stat-income" class="stat-val" style="color:#22d3ee;">$0 M/s</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: ACCOUNTS -->
+  <main id="view-accounts" class="container main-grid">
+    <section class="panel">
+      <div class="row-between" style="margin-bottom:0.6rem;">
+        <h2 style="font-size:0.98rem;font-weight:800;">Mis Cuentas (<span id="account-list-count">0</span>)</h2>
+        <select id="account-filter-status" onchange="renderAccountList()" style="width:auto;padding:0.35rem 0.55rem;font-size:0.78rem;">
+          <option value="all">Todas</option>
+          <option value="with-items">Con Eternals</option>
+          <option value="free-space">Con espacio</option>
+          <option value="full">Llenas (100%)</option>
+        </select>
+      </div>
+      <input id="account-search" type="text" oninput="renderAccountList()" placeholder="Buscar cuenta (ej. Cuenta 04, Vault)..." />
+      <div id="accounts-list" class="acc-list"></div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:1rem;">
+      <div id="selected-account-card" class="panel"></div>
+
+      <!-- Quick Add -->
+      <div class="panel panel-amber">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <h3 style="font-size:0.85rem;font-weight:800;color:var(--amber);text-transform:uppercase;">⚡ Agregar Eternal Rápido</h3>
+          <span id="quick-add-target" style="font-size:0.75rem;background:#1e293b;padding:0.25rem 0.6rem;border-radius:0.5rem;"></span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Buscar Eternal (# o nombre)</label>
+            <input id="eternal-filter-input" type="text" oninput="filterEternalSelect()" placeholder="Filtrar (ej. 229, Zilla)..." style="margin-bottom:0.45rem;" />
+            <select id="eternal-select"></select>
+          </div>
+
+          <div>
+            <label class="field-label">Tipo / Mutación</label>
+            <select id="mutation-select" style="margin-bottom:0.45rem;"></select>
+            <div style="display:grid;grid-template-columns:90px 1fr;gap:0.5rem;">
+              <div>
+                <label class="field-label">Cantidad</label>
+                <input id="qty-input" type="number" min="1" max="100" value="1" />
+              </div>
+              <div>
+                <label class="field-label">Nota (opcional)</label>
+                <input id="note-input" type="text" placeholder="Ej. Piso 2..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="addItemToSelectedAccount()" class="btn btn-emerald" style="width:100%;margin-top:0.85rem;padding:0.7rem;">
+          + Guardar en Cuenta
+        </button>
+      </div>
+
+      <!-- Inventory -->
+      <div class="panel">
+        <div class="row-between">
+          <h3 style="font-size:0.95rem;font-weight:800;">Contenido de la Cuenta</h3>
+          <span id="account-items-subtitle" style="font-size:0.75rem;color:var(--muted);"></span>
+        </div>
+        <div id="account-inventory-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: CATALOG -->
+  <main id="view-catalog" class="container hidden" style="margin-top:1rem;">
+    <div class="panel" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:space-between;">
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;flex:1;min-width:220px;">
+        <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar Eternal por #, nombre o cuenta..." style="flex:1;min-width:180px;" />
+        <select id="catalog-filter" onchange="renderCatalog()" style="width:auto;">
+          <option value="all">Todos (77)</option>
+          <option value="owned">Solo conseguidos</option>
+          <option value="missing">Faltantes</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:#cbd5e1;cursor:pointer;">
+        <input id="group-by-8-toggle" type="checkbox" checked onchange="renderCatalog()" style="width:auto;" />
+        Colores cada 8 Eternals
+      </label>
+    </div>
+    <div id="catalog-grid" class="catalog-grid"></div>
+  </main>
+
+  <!-- VIEW 3: RADAR -->
+  <main id="view-radar" class="container hidden" style="margin-top:1rem;">
+    <div class="panel">
+      <h2 style="font-size:1rem;font-weight:800;color:var(--amber);">🧭 Buscador Global y Radar de Espacio</h2>
+      <p style="font-size:0.78rem;color:var(--muted);margin:0.25rem 0 0.75rem;">Ubica al instante en qué cuenta está cualquier Eternal o qué cuentas tienen espacio.</p>
+      <input id="radar-search" type="text" oninput="renderRadar()" placeholder="Escribe nombre de Eternal, mutación (ej. Rainbow) o cuenta..." />
+      <div id="radar-search-results" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.45rem;"></div>
+
+      <h3 style="font-size:0.88rem;font-weight:800;margin-top:1.25rem;">Capacidad por Cuenta (Toca para abrir)</h3>
+      <div id="radar-accounts-grid" class="radar-grid"></div>
+    </div>
+  </main>
+
+  <!-- MODAL: EDIT ACCOUNT -->
+  <div id="modal-edit-account" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;font-weight:800;">✏️ Editar Cuenta</h3>
+      <div>
+        <label class="field-label">Nombre / Identificador</label>
+        <input id="edit-acc-name" type="text" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+        <div>
+          <label class="field-label">Etiqueta / Rol</label>
+          <input id="edit-acc-tag" type="text" placeholder="Principal, Vault..." />
+        </div>
+        <div>
+          <label class="field-label">Capacidad (Slots)</label>
+          <input id="edit-acc-cap" type="number" min="1" max="500" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Notas (correo, plataforma, etc.)</label>
+        <input id="edit-acc-note" type="text" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" onclick="closeModal('modal-edit-account')" class="btn btn-slate">Cancelar</button>
+        <button type="button" onclick="saveEditAccount()" class="btn btn-indigo-solid">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE ACCOUNT CONFIRM -->
+  <div id="modal-delete-account" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;font-weight:800;color:#fda4af;">🗑️ Eliminar Cuenta</h3>
+      <p id="delete-acc-text" style="font-size:0.85rem;color:#cbd5e1;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" onclick="closeModal('modal-delete-account')" class="btn btn-slate">Cancelar</button>
+        <button type="button" onclick="confirmDeleteAccount()" class="btn btn-rose">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK ADD ACCOUNTS -->
+  <div id="modal-bulk" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;font-weight:800;">+ Agregar Cuentas o Lote</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;">
+        <button type="button" onclick="createAccountBatch(10)" class="btn btn-indigo">+10 Cuentas</button>
+        <button type="button" onclick="createAccountBatch(20)" class="btn btn-indigo">+20 Cuentas</button>
+        <button type="button" onclick="createAccountBatch(50)" class="btn btn-indigo">+50 Cuentas</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:0.75rem;display:flex;flex-direction:column;gap:0.55rem;">
+        <span style="font-size:0.78rem;color:var(--muted);">O crea una cuenta individual:</span>
+        <input id="new-acc-name" type="text" placeholder="Nombre (ej. Vault 16 - Xbox)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+          <input id="new-acc-tag" type="text" value="Vault" placeholder="Etiqueta" />
+          <input id="new-acc-cap" type="number" value="25" min="1" placeholder="Slots" />
+        </div>
+        <button type="button" onclick="createSingleAccount()" class="btn btn-emerald" style="width:100%;">Crear Cuenta</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" onclick="closeModal('modal-bulk')" class="btn btn-slate">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER -->
+  <div id="modal-transfer" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;font-weight:800;">⇄ Mover Eternal a otra Cuenta</h3>
+      <p id="transfer-item-label" style="font-size:0.85rem;color:var(--amber);font-weight:700;"></p>
+      <div>
+        <label class="field-label">Cuenta Destino</label>
+        <select id="transfer-target-select"></select>
+      </div>
+      <div>
+        <label class="field-label">Cantidad a mover</label>
+        <input id="transfer-qty-input" type="number" min="1" value="1" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" onclick="closeModal('modal-transfer')" class="btn btn-slate">Cancelar</button>
+        <button type="button" onclick="confirmTransfer()" class="btn btn-indigo-solid">Confirmar Movimiento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP -->
+  <div id="modal-backup" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <h3 style="font-size:1.05rem;font-weight:800;">💾 Respaldo y Sincronización Móvil</h3>
+      <p style="font-size:0.78rem;color:var(--muted);">
+        En Chrome Android, la forma más segura de guardar una copia externa es tocar <strong>Copiar Código JSON</strong> (o <strong>Copiar Reporte</strong>) y pegarlo en tus Notas / WhatsApp / Drive. Para restaurar, pega el código abajo y pulsa <strong>Restaurar</strong>.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <button type="button" onclick="copyReadableReport()" class="btn btn-emerald">📋 Copiar Reporte</button>
+        <button type="button" onclick="copyJsonBackup()" class="btn btn-indigo-solid">🔑 Copiar Código JSON</button>
+        <button type="button" onclick="selectAllBackupText()" class="btn btn-slate">Seleccionar Texto</button>
+      </div>
+      <textarea id="backup-textarea" rows="7" placeholder="Aquí aparece tu respaldo JSON o pega aquí uno anterior para restaurar..."></textarea>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
+        <button type="button" onclick="restoreFromTextarea()" class="btn btn-amber">♻️ Restaurar desde el cuadro</button>
+        <button type="button" onclick="closeModal('modal-backup')" class="btn btn-slate">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ETERNALS_DATA = [
+      { id: 229, name: "Jackodusa", income: 51 },
+      { id: 230, name: "La Easter Eggolah", income: 52 },
+      { id: 231, name: "Stadiozilla", income: 52 },
+      { id: 232, name: "Pavonaccio", income: 53 },
+      { id: 233, name: "Yule Yule Il Reino", income: 54 },
+      { id: 234, name: "Vulturino Skeletono", income: 55 },
+      { id: 235, name: "Guardilope Antilope", income: 55 },
+      { id: 236, name: "Gorgonzilla", income: 57 },
+      { id: 237, name: "Necromano", income: 59 },
+      { id: 238, name: "La Crazy Combinacion", income: 60 },
+      { id: 239, name: "Din Doni Gongoni", income: 60 },
+      { id: 240, name: "Kitsunaura", income: 61 },
+      { id: 241, name: "Pavoloco", income: 62 },
+      { id: 242, name: "El Crunchador", income: 63 },
+      { id: 243, name: "Croissantini et Caffettino", income: 65 },
+      { id: 244, name: "Gigalitraktos Spidorobos", income: 66 },
+      { id: 245, name: "Burguro dan Fryuro", income: 70 },
+      { id: 246, name: "Galaxio Astro", income: 71 },
+      { id: 247, name: "Gattino e Mortosso", income: 72 },
+      { id: 248, name: "Arcangelo Mantisio", income: 73 },
+      { id: 249, name: "Salsicino Furiosino", income: 75 },
+      { id: 250, name: "Tiramisubmarini", income: 77 },
+      { id: 251, name: "Turbino Supremo", income: 78 },
+      { id: 252, name: "Garbagzilla", income: 80 },
+      { id: 253, name: "Lionaldo", income: 81 },
+      { id: 254, name: "Goatinio Messillinio", income: 81 },
+      { id: 255, name: "Celesto Tortello", income: 83 },
+      { id: 256, name: "Santatini el Treeetini", income: 84 },
+      { id: 257, name: "Bearini Plammini Guardini", income: 85 },
+      { id: 258, name: "Krabaracade", income: 85 },
+      { id: 259, name: "Gargorion", income: 86 },
+      { id: 260, name: "DiggoBlock", income: 87 },
+      { id: 261, name: "Fishini Mechinini", income: 90 },
+      { id: 262, name: "Tralaledon", income: 91 },
+      { id: 263, name: "Buzz Buzzini Guardini", income: 93 },
+      { id: 264, name: "Sunculus Ferris", income: 95 },
+      { id: 265, name: "Kango Puncho", income: 97 },
+      { id: 266, name: "Los Tractoritos", income: 98 },
+      { id: 267, name: "Cannone Maledettone", income: 100 },
+      { id: 268, name: "Chocone Dragone", income: 101 },
+      { id: 269, name: "Skullantula", income: 102 },
+      { id: 270, name: "Ship Ship Ship Sahur", income: 103 },
+      { id: 271, name: "Lady Pegasina", income: 105 },
+      { id: 272, name: "Web O Crow", income: 108 },
+      { id: 273, name: "Fumino Gearzino", income: 110 },
+      { id: 274, name: "Giraffzilla", income: 115 },
+      { id: 275, name: "El Grim Reaparo", income: 117 },
+      { id: 276, name: "Titanocchio", income: 120 },
+      { id: 277, name: "Capitano Mortarino", income: 123 },
+      { id: 278, name: "Wreckzilla", income: 125 },
+      { id: 279, name: "Duocavallo", income: 127 },
+      { id: 280, name: "Ghostero Cavallero", income: 130 },
+      { id: 281, name: "Guro Guro", income: 135 },
+      { id: 282, name: "Gladiagatto e Rattino", income: 137 },
+      { id: 283, name: "La Superior Combinacion", income: 140 },
+      { id: 284, name: "Harpanzee", income: 143 },
+      { id: 285, name: "Magico Moonman", income: 145 },
+      { id: 286, name: "Catrina Matadora", income: 147 },
+      { id: 287, name: "Vulkarion", income: 150 },
+      { id: 288, name: "La Skull Combinacion", income: 153 },
+      { id: 289, name: "Scorpidusa Spiderusa", income: 155 },
+      { id: 290, name: "Antoni Strongoni", income: 157 },
+      { id: 291, name: "Bullzilla", income: 160 },
+      { id: 292, name: "Frizzooka", income: 163 },
+      { id: 293, name: "Jetzilla", income: 165 },
+      { id: 294, name: "Snowmini Mechinini", income: 167 },
+      { id: 295, name: "Mecha Traladone", income: 170 },
+      { id: 296, name: "Sleighbearo", income: 173 },
+      { id: 297, name: "Carouselino", income: 175 },
+      { id: 298, name: "Jackosaurus", income: 177 },
+      { id: 299, name: "Los Gigalitraktos", income: 180 },
+      { id: 300, name: "Gorillatron", income: 183 },
+      { id: 301, name: "Iceberry Mammoth", income: 185 },
+      { id: 302, name: "Spectrella", income: 187 },
+      { id: 303, name: "Marionarch", income: 190 },
+      { id: 304, name: "Il Jackoleros", income: 195 },
+      { id: 305, name: "Il Maledettones", income: 200 }
+    ];
+
+    const MUTATIONS = [
+      "Default", "Gold", "Diamond", "Rainbow", "Bee", "Dreamy", "Aqua", "Neon",
+      "Darkness", "Heaven", "Gothic", "Rave", "Void", "Magical", "Chocolate",
+      "Jungle", "Spooky", "Halloween", "Lovely", "Toxic", "Christmas", "Crystal",
+      "Football", "Muertos", "Summer", "Galaxy", "Zombie", "ICE&FIRE", "Carnival", "Gingerbread"
+    ];
+
+    const STORAGE_KEY = "stb_eternals_vault_v3";
+    let storageAvailable = true;
+    let state = { accounts: [], selectedAccountId: null };
+    let transferContext = null;
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast " + (type === "success" ? "success" : type === "error" ? "error" : "");
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function checkStorageSupport() {
+      try {
+        const testKey = "__stb_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+      const badge = document.getElementById("storage-status-badge");
+      const warnBox = document.getElementById("storage-warning-box");
+      if (storageAvailable) {
+        badge.textContent = "● Guardado activo";
+        badge.className = "storage-pill storage-ok";
+        warnBox.classList.add("hidden");
+      } else {
+        badge.textContent = "● Modo memoria (usa Respaldo)";
+        badge.className = "storage-pill storage-warn";
+        warnBox.classList.remove("hidden");
+      }
+    }
+
+    function initDefaultState() {
+      const initialAccounts = [];
+      for (let i = 1; i <= 15; i++) {
+        const num = String(i).padStart(2, "0");
+        initialAccounts.push({
+          id: "acc_" + i + "_" + Date.now(),
+          name: i === 1 ? "Cuenta 01 - Principal" : `Cuenta ${num} - Vault`,
+          tag: i === 1 ? "Principal" : "Vault",
+          capacity: 25,
+          note: "",
+          items: []
+        });
+      }
+      state.accounts = initialAccounts;
+      state.selectedAccountId = initialAccounts[0].id;
+      saveState(false);
+    }
+
+    function loadState() {
+      checkStorageSupport();
+      if (storageAvailable) {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("stb_eternals_vault_v2");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+              state = parsed;
+              if (!state.accounts.find(a => a.id === state.selectedAccountId)) {
+                state.selectedAccountId = state.accounts[0].id;
+              }
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      initDefaultState();
+    }
+
+    function saveState(notify = false) {
+      if (storageAvailable) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          storageAvailable = false;
+          checkStorageSupport();
+        }
+      }
+      updateGlobalStats();
+      if (notify) {
+        showToast(storageAvailable ? "Guardado automáticamente" : "Actualizado en memoria (haz respaldo JSON)", "success");
+      }
+    }
+
+    function getAccountUsedSlots(acc) {
+      return acc.items.reduce((sum, it) => sum + Number(it.qty || 0), 0);
+    }
+
+    function getAccountIncome(acc) {
+      return acc.items.reduce((sum, it) => {
+        const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
+        return sum + (et ? et.income * Number(it.qty || 0) : 0);
+      }, 0);
+    }
+
+    function updateGlobalStats() {
+      document.getElementById("stat-accounts").textContent = state.accounts.length;
+      let totalUnits = 0;
+      let totalIncome = 0;
+      const uniqueIds = new Set();
+
+      state.accounts.forEach(acc => {
+        acc.items.forEach(it => {
+          const q = Number(it.qty || 0);
+          if (q > 0) {
+            totalUnits += q;
+            uniqueIds.add(it.eternalId);
+            const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
+            if (et) totalIncome += et.income * q;
+          }
+        });
+      });
+
+      document.getElementById("stat-total-units").textContent = totalUnits;
+      document.getElementById("stat-unique").textContent = `${uniqueIds.size} / 77`;
+      document.getElementById("stat-income").textContent = `$${totalIncome.toLocaleString()} M/s`;
+    }
+
+    function switchTab(tab) {
+      ["accounts", "catalog", "radar"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "catalog") renderCatalog();
+      if (tab === "radar") renderRadar();
+    }
+
+    function populateSelectors() {
+      document.getElementById("mutation-select").innerHTML = MUTATIONS.map(m => `<option value="${m}">${m}</option>`).join("");
+      filterEternalSelect();
+    }
+
+    function filterEternalSelect() {
+      const q = document.getElementById("eternal-filter-input").value.trim().toLowerCase();
+      const sel = document.getElementById("eternal-select");
+      const filtered = ETERNALS_DATA.filter(e => String(e.id).includes(q) || e.name.toLowerCase().includes(q));
+      sel.innerHTML = filtered.map(e => `<option value="${e.id}">#${e.id} - ${e.name} ($${e.income}M/s)</option>`).join("");
+    }
+
+    function renderAccountList() {
+      const container = document.getElementById("accounts-list");
+      const search = document.getElementById("account-search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("account-filter-status").value;
+
+      const filtered = state.accounts.filter(acc => {
+        const used = getAccountUsedSlots(acc);
+        const matchesText = acc.name.toLowerCase().includes(search) ||
+          (acc.tag && acc.tag.toLowerCase().includes(search)) ||
+          (acc.note && acc.note.toLowerCase().includes(search));
+        if (!matchesText) return false;
+        if (statusFilter === "with-items") return used > 0;
+        if (statusFilter === "free-space") return used < acc.capacity;
+        if (statusFilter === "full") return used >= acc.capacity;
+        return true;
+      });
+
+      document.getElementById("account-list-count").textContent = filtered.length;
+
+      container.innerHTML = filtered.map(acc => {
+        const used = getAccountUsedSlots(acc);
+        const pct = Math.min(100, Math.round((used / Math.max(1, acc.capacity)) * 100));
+        const isSelected = acc.id === state.selectedAccountId;
+        const barColor = pct >= 100 ? "#f43f5e" : pct >= 80 ? "#fbbf24" : "#10b981";
+
+        return `
+          <div onclick="selectAccount('${acc.id}')" class="acc-item ${isSelected ? 'selected' : ''}">
+            <div class="row-between">
+              <strong style="font-size:0.86rem;">${acc.name}</strong>
+              <span style="font-size:0.72rem;background:#1e293b;padding:0.15rem 0.5rem;border-radius:999px;">${used}/${acc.capacity}</span>
+            </div>
+            <div class="row-between" style="font-size:0.73rem;color:var(--muted);margin-top:0.2rem;">
+              <span>${acc.tag || 'Vault'}</span>
+              <span>$${getAccountIncome(acc).toLocaleString()} M/s</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectAccount(id) {
+      state.selectedAccountId = id;
+      saveState(false);
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
+    function renderSelectedAccount() {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+
+      const used = getAccountUsedSlots(acc);
+      const free = Math.max(0, acc.capacity - used);
+      const pct = Math.min(100, Math.round((used / Math.max(1, acc.capacity)) * 100));
+      const income = getAccountIncome(acc);
+      const barColor = pct >= 100 ? "#f43f5e" : pct >= 80 ? "#fbbf24" : "#10b981";
+
+      document.getElementById("quick-add-target").textContent = `Destino: ${acc.name}`;
+
+      document.getElementById("selected-account-card").innerHTML = `
+        <div class="row-between" style="flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <h2 style="font-size:1.35rem;font-weight:800;">${acc.name}</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
+              <span style="font-size:0.72rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:999px;background:rgba(99,102,241,0.2);color:#c7d2fe;">${acc.tag || 'Vault'}</span>
+              <span style="font-size:0.72rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:999px;background:${free > 0 ? 'rgba(16,185,129,0.2)' : 'rgba(244,63,94,0.2)'};color:${free > 0 ? '#6ee7b7' : '#fda4af'};">
+                ${free} SLOTS LIBRES
+              </span>
+            </div>
+            ${acc.note ? `<p style="font-size:0.78rem;color:var(--muted);margin-top:0.45rem;">📝 ${acc.note}</p>` : ''}
+          </div>
+          <div style="display:flex;gap:0.45rem;">
+            <button type="button" onclick="openEditAccountModal()" class="btn btn-slate">✏️ Editar</button>
+            ${state.accounts.length > 1 ? `<button type="button" onclick="openDeleteAccountModal()" class="btn btn-rose" title="Eliminar cuenta">🗑️</button>` : ''}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr auto;gap:1rem;margin-top:0.9rem;padding-top:0.85rem;border-top:1px solid var(--border);align-items:center;">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);">Capacidad: <strong style="color:#fff;">${used} de ${acc.capacity} slots (${pct}%)</strong></div>
+            <div class="progress-track" style="height:8px;">
+              <div class="progress-fill" style="width:${pct}%;background:${barColor};"></div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.72rem;color:#34d399;font-weight:700;">Producción</div>
+            <div style="font-size:1.15rem;font-weight:800;color:#6ee7b7;">$${income.toLocaleString()} M/s</div>
+          </div>
+        </div>
+      `;
+
+      const invContainer = document.getElementById("account-inventory-list");
+      document.getElementById("account-items-subtitle").textContent = `${acc.items.length} registros · ${used} unidades`;
+
+      if (acc.items.length === 0) {
+        invContainer.innerHTML = `<div style="text-align:center;padding:1.5rem 0.75rem;font-size:0.82rem;color:var(--muted);border:1px dashed var(--border-light);border-radius:0.85rem;margin-top:0.65rem;">Esta cuenta aún no tiene Eternals registrados.</div>`;
+        return;
+      }
+
+      invContainer.innerHTML = acc.items.map((item, idx) => {
+        const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
+        return `
+          <div class="inv-item">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;font-weight:800;padding:0.15rem 0.45rem;border-radius:0.4rem;background:#1e293b;color:var(--amber);">#${et.id}</span>
+                <strong style="font-size:0.9rem;">${et.name}</strong>
+                <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:999px;background:rgba(168,85,247,0.2);color:#d8b4fe;">${item.mutation}</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">
+                Base: $${et.income}M/s · Subtotal: <strong style="color:#6ee7b7;">$${(et.income * item.qty).toLocaleString()} M/s</strong>
+                ${item.note ? ` · 📝 ${item.note}` : ''}
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <div class="qty-box">
+                <button type="button" onclick="changeItemQty(${idx}, -1)">−</button>
+                <span>${item.qty}</span>
+                <button type="button" onclick="changeItemQty(${idx}, 1)">+</button>
+              </div>
+              <button type="button" onclick="openTransferModal(${idx})" class="btn btn-indigo" style="padding:0.4rem 0.6rem;font-size:0.75rem;">⇄ Mover</button>
+              <button type="button" onclick="removeItem(${idx})" class="btn btn-rose" style="padding:0.4rem 0.55rem;font-size:0.75rem;">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addItemToSelectedAccount() {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+
+      const eternalId = Number(document.getElementById("eternal-select").value);
+      if (!eternalId) {
+        showToast("Selecciona un Eternal válido", "error");
+        return;
+      }
+      const mutation = document.getElementById("mutation-select").value;
+      const qty = Math.max(1, Number(document.getElementById("qty-input").value || 1));
+      const note = document.getElementById("note-input").value.trim();
+
+      const existing = acc.items.find(it => it.eternalId === eternalId && it.mutation === mutation && (it.note || "") === note);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        acc.items.push({ eternalId, mutation, qty, note });
+      }
+
+      document.getElementById("note-input").value = "";
+      document.getElementById("qty-input").value = "1";
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
+    function changeItemQty(idx, delta) {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc || !acc.items[idx]) return;
+      acc.items[idx].qty += delta;
+      if (acc.items[idx].qty <= 0) acc.items.splice(idx, 1);
+      saveState(false);
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
+    function removeItem(idx) {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+      acc.items.splice(idx, 1);
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
+    function renderCatalog() {
+      const search = document.getElementById("catalog-search").value.trim().toLowerCase();
+      const filter = document.getElementById("catalog-filter").value;
+      const groupBy8 = document.getElementById("group-by-8-toggle").checked;
+      const grid = document.getElementById("catalog-grid");
+
+      const locationsMap = {};
+      state.accounts.forEach(acc => {
+        acc.items.forEach(it => {
+          if (it.qty > 0) {
+            if (!locationsMap[it.eternalId]) locationsMap[it.eternalId] = [];
+            locationsMap[it.eternalId].push({
+              accountId: acc.id,
+              accountName: acc.name,
+              mutation: it.mutation,
+              qty: it.qty
+            });
+          }
+        });
+      });
+
+      const filtered = ETERNALS_DATA.filter(et => {
+        const locs = locationsMap[et.id] || [];
+        if (filter === "owned" && locs.length === 0) return false;
+        if (filter === "missing" && locs.length > 0) return false;
+        if (!search) return true;
+        const inLocs = locs.some(l => l.accountName.toLowerCase().includes(search) || l.mutation.toLowerCase().includes(search));
+        return String(et.id).includes(search) || et.name.toLowerCase().includes(search) || inLocs;
+      });
+
+      grid.innerHTML = filtered.map(et => {
+        const originalIdx = ETERNALS_DATA.findIndex(x => x.id === et.id);
+        const grpClass = groupBy8 ? "grp-" + (Math.floor(originalIdx / 8) % 8) : "";
+        const locs = locationsMap[et.id] || [];
+        const totalOwned = locs.reduce((s, l) => s + l.qty, 0);
+
+        return `
+          <div class="cat-card ${grpClass}">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <span style="font-size:0.72rem;color:var(--muted);font-weight:700;">#${et.id}</span>
+                <h3 style="font-size:0.95rem;font-weight:800;">${et.name}</h3>
+              </div>
+              <span style="font-size:0.75rem;font-weight:800;padding:0.2rem 0.55rem;border-radius:0.5rem;background:${totalOwned > 0 ? 'rgba(16,185,129,0.2)' : '#1e293b'};color:${totalOwned > 0 ? '#6ee7b7' : '#94a3b8'};">
+                ${totalOwned > 0 ? `${totalOwned}x` : `$${et.income}M/s`}
+              </span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:0.2rem;">Ingreso base: $${et.income} M/s</div>
+            <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.3rem;">
+              ${locs.length === 0
+                ? `<span style="font-size:0.74rem;color:#64748b;">Sin registrar en cuentas</span>`
+                : locs.map(l => `
+                    <div onclick="jumpToAccount('${l.accountId}')" class="row-between" style="cursor:pointer;font-size:0.75rem;background:#090d16;padding:0.35rem 0.55rem;border-radius:0.5rem;">
+                      <span style="color:#a5b4fc;font-weight:700;">${l.accountName}</span>
+                      <span style="color:var(--amber);font-weight:700;">${l.qty}x ${l.mutation}</span>
+                    </div>
+                  `).join("")
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function jumpToAccount(accId) {
+      state.selectedAccountId = accId;
+      switchTab("accounts");
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
+    function renderRadar() {
+      const q = document.getElementById("radar-search").value.trim().toLowerCase();
+      const resBox = document.getElementById("radar-search-results");
+
+      if (!q) {
+        resBox.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">Escribe arriba para localizar cualquier Eternal entre todas tus cuentas.</div>`;
+      } else {
+        const matches = [];
+        state.accounts.forEach(acc => {
+          acc.items.forEach(it => {
+            const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
+            if (!et) return;
+            if (et.name.toLowerCase().includes(q) || String(et.id).includes(q) || it.mutation.toLowerCase().includes(q) || acc.name.toLowerCase().includes(q)) {
+              matches.push({ acc, et, it });
+            }
+          });
+        });
+
+        resBox.innerHTML = matches.length === 0
+          ? `<div style="font-size:0.8rem;color:#fda4af;">No se encontraron coincidencias para "${q}".</div>`
+          : matches.map(m => `
+              <div onclick="jumpToAccount('${m.acc.id}')" class="row-between" style="cursor:pointer;padding:0.65rem;border-radius:0.75rem;background:#090d16;border:1px solid var(--border-light);">
+                <div>
+                  <strong style="color:var(--amber);font-size:0.85rem;">#${m.et.id} ${m.et.name}</strong>
+                  <span style="font-size:0.72rem;background:rgba(168,85,247,0.2);color:#d8b4fe;padding:0.1rem 0.45rem;border-radius:0.4rem;margin-left:0.35rem;">${m.it.mutation}</span>
+                  <div style="font-size:0.75rem;color:var(--muted);margin-top:0.15rem;">Ubicación: <strong style="color:#fff;">${m.acc.name}</strong></div>
+                </div>
+                <strong style="color:#6ee7b7;">${m.it.qty}x</strong>
+              </div>
+            `).join("");
+      }
+
+      document.getElementById("radar-accounts-grid").innerHTML = state.accounts.map(acc => {
+        const used = getAccountUsedSlots(acc);
+        const pct = Math.round((used / Math.max(1, acc.capacity)) * 100);
+        const bg = pct >= 100 ? "rgba(244,63,94,0.16)" : pct >= 80 ? "rgba(245,158,11,0.16)" : "rgba(16,185,129,0.14)";
+        const bd = pct >= 100 ? "rgba(244,63,94,0.45)" : pct >= 80 ? "rgba(245,158,11,0.45)" : "rgba(16,185,129,0.4)";
+
+        return `
+          <div onclick="jumpToAccount('${acc.id}')" class="radar-cell" style="background:${bg};border-color:${bd};">
+            <div style="font-size:0.75rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${acc.name}</div>
+            <div style="font-size:1.05rem;font-weight:800;margin-top:0.2rem;">${used}/${acc.capacity}</div>
+            <div style="font-size:0.68rem;opacity:0.85;">${pct}% ocupado</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openEditAccountModal() {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+      document.getElementById("edit-acc-name").value = acc.name;
+      document.getElementById("edit-acc-tag").value = acc.tag || "";
+      document.getElementById("edit-acc-cap").value = acc.capacity;
+      document.getElementById("edit-acc-note").value = acc.note || "";
+      document.getElementById("modal-edit-account").classList.remove("hidden");
+    }
+
+    function saveEditAccount() {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+      acc.name = document.getElementById("edit-acc-name").value.trim() || acc.name;
+      acc.tag = document.getElementById("edit-acc-tag").value.trim();
+      acc.capacity = Math.max(1, Number(document.getElementById("edit-acc-cap").value || 25));
+      acc.note = document.getElementById("edit-acc-note").value.trim();
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+      closeModal("modal-edit-account");
+    }
+
+    function openDeleteAccountModal() {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc || state.accounts.length <= 1) return;
+      document.getElementById("delete-acc-text").textContent = `¿Seguro que quieres eliminar "${acc.name}" y todos los Eternals registrados dentro de ella?`;
+      document.getElementById("modal-delete-account").classList.remove("hidden");
+    }
+
+    function confirmDeleteAccount() {
+      if (state.accounts.length <= 1) return;
+      state.accounts = state.accounts.filter(a => a.id !== state.selectedAccountId);
+      state.selectedAccountId = state.accounts[0].id;
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+      closeModal("modal-delete-account");
+    }
+
+    function openBulkModal() {
+      document.getElementById("modal-bulk").classList.remove("hidden");
+    }
+
+    function createAccountBatch(count) {
+      const start = state.accounts.length + 1;
+      for (let i = 0; i < count; i++) {
+        const num = String(start + i).padStart(2, "0");
+        state.accounts.push({
+          id: "acc_" + (start + i) + "_" + Math.random().toString(36).slice(2, 7),
+          name: `Cuenta ${num} - Vault`,
+          tag: "Vault",
+          capacity: 25,
+          note: "",
+          items: []
+        });
+      }
+      saveState(true);
+      renderAccountList();
+      closeModal("modal-bulk");
+      showToast(`Se agregaron ${count} cuentas nuevas`, "success");
+    }
+
+    function createSingleAccount() {
+      const name = document.getElementById("new-acc-name").value.trim() || `Cuenta ${state.accounts.length + 1} - Vault`;
+      const tag = document.getElementById("new-acc-tag").value.trim() || "Vault";
+      const capacity = Math.max(1, Number(document.getElementById("new-acc-cap").value || 25));
+      const newAcc = {
+        id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name, tag, capacity, note: "", items: []
+      };
+      state.accounts.push(newAcc);
+      state.selectedAccountId = newAcc.id;
+      document.getElementById("new-acc-name").value = "";
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+      closeModal("modal-bulk");
+    }
+
+    function openTransferModal(itemIdx) {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc || !acc.items[itemIdx]) return;
+      const item = acc.items[itemIdx];
+      const et = ETERNALS_DATA.find(e => e.id === item.eternalId);
+      transferContext = { fromAccountId: acc.id, itemIdx };
+
+      document.getElementById("transfer-item-label").textContent = `#${et.id} ${et.name} (${item.mutation}) — Disponibles: ${item.qty}`;
+      const qtyInput = document.getElementById("transfer-qty-input");
+      qtyInput.max = item.qty;
+      qtyInput.value = 1;
+
+      document.getElementById("transfer-target-select").innerHTML = state.accounts
+        .filter(a => a.id !== acc.id)
+        .map(a => `<option value="${a.id}">${a.name} (${getAccountUsedSlots(a)}/${a.capacity})</option>`)
+        .join("");
+
+      document.getElementById("modal-transfer").classList.remove("hidden");
+    }
+
+    function confirmTransfer() {
+      if (!transferContext) return;
+      const fromAcc = state.accounts.find(a => a.id === transferContext.fromAccountId);
+      const toAccId = document.getElementById("transfer-target-select").value;
+      const toAcc = state.accounts.find(a => a.id === toAccId);
+      if (!fromAcc || !toAcc) return;
+
+      const item = fromAcc.items[transferContext.itemIdx];
+      const moveQty = Math.min(item.qty, Math.max(1, Number(document.getElementById("transfer-qty-input").value || 1)));
+
+      item.qty -= moveQty;
+      if (item.qty <= 0) fromAcc.items.splice(transferContext.itemIdx, 1);
+
+      const existingTarget = toAcc.items.find(it => it.eternalId === item.eternalId && it.mutation === item.mutation && (it.note || "") === (item.note || ""));
+      if (existingTarget) {
+        existingTarget.qty += moveQty;
+      } else {
+        toAcc.items.push({ eternalId: item.eternalId, mutation: item.mutation, qty: moveQty, note: item.note || "" });
+      }
+
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+      closeModal("modal-transfer");
+    }
+
+    // Mobile-safe Clipboard & Backup
+    function safeCopyText(text, successMsg) {
+      const ta = document.getElementById("backup-textarea");
+      ta.value = text;
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (e) {}
+
+      if (copied) {
+        showToast(successMsg, "success");
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg, "success"))
+          .catch(() => showToast("Texto listo abajo: mantenlo presionado y toca Copiar", "info"));
+      } else {
+        showToast("Texto listo abajo: mantenlo presionado y toca Copiar", "info");
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById("backup-textarea").value = JSON.stringify(state);
+      document.getElementById("modal-backup").classList.remove("hidden");
+    }
+
+    function selectAllBackupText() {
+      const ta = document.getElementById("backup-textarea");
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      showToast("Texto seleccionado: toca Copiar en el menú", "info");
+    }
+
+    function copyJsonBackup() {
+      safeCopyText(JSON.stringify(state), "Código JSON copiado al portapapeles");
+    }
+
+    function copyReadableReport() {
+      const lines = ["=== INVENTARIO MULTI-CUENTA ETERNALS ==="];
+      state.accounts.forEach(acc => {
+        if (acc.items.length === 0) return;
+        lines.push(`
+📦 ${acc.name} (${getAccountUsedSlots(acc)}/${acc.capacity} slots):`);
+        acc.items.forEach(it => {
+          const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
+          lines.push(`  - ${it.qty}x #${et.id} ${et.name} [${it.mutation}]${it.note ? ' (' + it.note + ')' : ''}`);
+        });
+      });
+      if (lines.length === 1) lines.push("
+(Aún no hay Eternals registrados)");
+      safeCopyText(lines.join("
+"), "Reporte por cuenta copiado al portapapeles");
+    }
+
+    function restoreFromTextarea() {
+      try {
+        const raw = document.getElementById("backup-textarea").value.trim();
+        if (!raw) {
+          showToast("Pega primero un código JSON en el cuadro", "error");
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
+          throw new Error("Formato inválido");
+        }
+        state = parsed;
+        if (!state.accounts.find(a => a.id === state.selectedAccountId)) {
+          state.selectedAccountId = state.accounts[0].id;
+        }
+        saveState(false);
+        renderAccountList();
+        renderSelectedAccount();
+        closeModal("modal-backup");
+        showToast("Inventario restaurado correctamente", "success");
+      } catch (e) {
+        showToast("Error: el texto no es un respaldo JSON válido", "error");
+      }
+    }
+
+    loadState();
+    populateSelectors();
+    updateGlobalStats();
+    renderAccountList();
+    renderSelectedAccount();
+  </script>
+</body>
+</html>
