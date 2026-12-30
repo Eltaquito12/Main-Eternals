@@ -376,7 +376,6 @@
     </div>
   </header>
 
-  <!-- Summary Strip -->
   <div class="container">
     <div id="storage-warning-box" class="hidden" style="margin-top:0.85rem;padding:0.75rem;border-radius:0.8rem;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);font-size:0.8rem;color:#fde68a;">
       ⚠️ Este visor restringe el almacenamiento permanente del navegador. Tus cambios siguen activos mientras no cierres la pestaña; usa <strong>💾 Respaldo / Copiar</strong> antes de salir para guardar tu código.
@@ -402,7 +401,6 @@
     </div>
   </div>
 
-  <!-- VIEW 1: ACCOUNTS -->
   <main id="view-accounts" class="container main-grid">
     <section class="panel">
       <div class="row-between" style="margin-bottom:0.6rem;">
@@ -421,7 +419,6 @@
     <section style="display:flex;flex-direction:column;gap:1rem;">
       <div id="selected-account-card" class="panel"></div>
 
-      <!-- Quick Add -->
       <div class="panel panel-amber">
         <div class="row-between" style="flex-wrap:wrap;">
           <h3 style="font-size:0.85rem;font-weight:800;color:var(--amber);text-transform:uppercase;">⚡ Agregar Eternal Rápido</h3>
@@ -456,7 +453,6 @@
         </button>
       </div>
 
-      <!-- Inventory -->
       <div class="panel">
         <div class="row-between">
           <h3 style="font-size:0.95rem;font-weight:800;">Contenido de la Cuenta</h3>
@@ -467,7 +463,6 @@
     </section>
   </main>
 
-  <!-- VIEW 2: CATALOG -->
   <main id="view-catalog" class="container hidden" style="margin-top:1rem;">
     <div class="panel" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:space-between;">
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;flex:1;min-width:220px;">
@@ -486,7 +481,6 @@
     <div id="catalog-grid" class="catalog-grid"></div>
   </main>
 
-  <!-- VIEW 3: RADAR -->
   <main id="view-radar" class="container hidden" style="margin-top:1rem;">
     <div class="panel">
       <h2 style="font-size:1rem;font-weight:800;color:var(--amber);">🧭 Buscador Global y Radar de Espacio</h2>
@@ -499,7 +493,6 @@
     </div>
   </main>
 
-  <!-- MODAL: EDIT ACCOUNT -->
   <div id="modal-edit-account" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="font-size:1.05rem;font-weight:800;">✏️ Editar Cuenta</h3>
@@ -528,7 +521,6 @@
     </div>
   </div>
 
-  <!-- MODAL: DELETE ACCOUNT CONFIRM -->
   <div id="modal-delete-account" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="font-size:1.05rem;font-weight:800;color:#fda4af;">🗑️ Eliminar Cuenta</h3>
@@ -540,7 +532,6 @@
     </div>
   </div>
 
-  <!-- MODAL: BULK ADD ACCOUNTS -->
   <div id="modal-bulk" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="font-size:1.05rem;font-weight:800;">+ Agregar Cuentas o Lote</h3>
@@ -564,7 +555,6 @@
     </div>
   </div>
 
-  <!-- MODAL: TRANSFER -->
   <div id="modal-transfer" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="font-size:1.05rem;font-weight:800;">⇄ Mover Eternal a otra Cuenta</h3>
@@ -584,7 +574,6 @@
     </div>
   </div>
 
-  <!-- MODAL: BACKUP -->
   <div id="modal-backup" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:560px;">
       <h3 style="font-size:1.05rem;font-weight:800;">💾 Respaldo y Sincronización Móvil</h3>
@@ -1267,7 +1256,6 @@
       closeModal("modal-transfer");
     }
 
-    // Mobile-safe Clipboard & Backup
     function safeCopyText(text, successMsg) {
       const ta = document.getElementById("backup-textarea");
       ta.value = text;
@@ -1312,17 +1300,14 @@
       const lines = ["=== INVENTARIO MULTI-CUENTA ETERNALS ==="];
       state.accounts.forEach(acc => {
         if (acc.items.length === 0) return;
-        lines.push(`
-📦 ${acc.name} (${getAccountUsedSlots(acc)}/${acc.capacity} slots):`);
+        lines.push(`\n📦 ${acc.name} (${getAccountUsedSlots(acc)}/${acc.capacity} slots):`);
         acc.items.forEach(it => {
           const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
           lines.push(`  - ${it.qty}x #${et.id} ${et.name} [${it.mutation}]${it.note ? ' (' + it.note + ')' : ''}`);
         });
       });
-      if (lines.length === 1) lines.push("
-(Aún no hay Eternals registrados)");
-      safeCopyText(lines.join("
-"), "Reporte por cuenta copiado al portapapeles");
+      if (lines.length === 1) lines.push("\n(Aún no hay Eternals registrados)");
+      safeCopyText(lines.join("\n"), "Reporte por cuenta copiado al portapapeles");
     }
 
     function restoreFromTextarea() {
