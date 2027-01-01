@@ -105,6 +105,7 @@
     .btn-emerald { background: var(--emerald-hover); color: #fff; }
     .btn-slate { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border-light); }
     .btn-rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-cyan { background: rgba(34, 211, 238, 0.15); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
 
     /* Tabs */
     .tabs {
@@ -191,7 +192,7 @@
       margin-top: 1rem;
     }
     @media (min-width: 1024px) {
-      .main-grid { grid-template-columns: 350px 1fr; }
+      .main-grid { grid-template-columns: 340px 1fr; }
     }
     .panel {
       background: var(--card);
@@ -249,6 +250,70 @@
       margin-bottom: 0.25rem;
     }
 
+    /* Floor Section Header */
+    .floor-header {
+      margin-top: 0.85rem;
+      margin-bottom: 0.25rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 0.55rem;
+      background: rgba(34, 211, 238, 0.1);
+      border-left: 3px solid var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #67e8f9;
+    }
+
+    /* Visual Pedestal Grid */
+    .pedestal-floor-block {
+      margin-top: 0.85rem;
+      padding: 0.75rem;
+      border-radius: 0.85rem;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+    }
+    .pedestal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+    @media (min-width: 640px) {
+      .pedestal-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .pedestal-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .pedestal-slot {
+      border-radius: 0.7rem;
+      padding: 0.55rem;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .pedestal-slot:active { transform: scale(0.98); }
+    .pedestal-occupied {
+      background: rgba(79, 70, 229, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+    }
+    .pedestal-empty {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px dashed #334155;
+      color: #64748b;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .pedestal-empty:hover {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
     /* Inventory Items */
     .inv-item {
       background: var(--card-alt);
@@ -260,7 +325,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.65rem;
-      margin-top: 0.6rem;
+      margin-top: 0.55rem;
     }
     .qty-box {
       display: inline-flex;
@@ -279,7 +344,7 @@
     }
     .qty-box span { padding: 0 0.65rem; font-weight: 800; font-size: 0.85rem; }
 
-    /* Catalog */
+    /* Catalog & Global Inventory */
     .catalog-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -369,7 +434,8 @@
       </div>
 
       <div class="tabs">
-        <button type="button" id="tab-accounts" onclick="switchTab('accounts')" class="tab-btn active">👤 Por Cuenta (Inventario)</button>
+        <button type="button" id="tab-accounts" onclick="switchTab('accounts')" class="tab-btn active">👤 Por Cuenta (Base)</button>
+        <button type="button" id="tab-global" onclick="switchTab('global')" class="tab-btn">🌐 Todos Mis Brainrots</button>
         <button type="button" id="tab-catalog" onclick="switchTab('catalog')" class="tab-btn">📚 Catálogo 77 Eternals</button>
         <button type="button" id="tab-radar" onclick="switchTab('radar')" class="tab-btn">🧭 Mapa Rápido</button>
       </div>
@@ -383,11 +449,11 @@
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">Cuentas Totales</div>
+        <div class="stat-label">Bases / Cuentas</div>
         <div id="stat-accounts" class="stat-val">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Eternals Guardados</div>
+        <div class="stat-label">Brainrots Guardados</div>
         <div id="stat-total-units" class="stat-val" style="color:#34d399;">0</div>
       </div>
       <div class="stat-card">
@@ -401,27 +467,28 @@
     </div>
   </div>
 
+  <!-- TAB 1: POR CUENTA -->
   <main id="view-accounts" class="container main-grid">
     <section class="panel">
       <div class="row-between" style="margin-bottom:0.6rem;">
-        <h2 style="font-size:0.98rem;font-weight:800;">Mis Cuentas (<span id="account-list-count">0</span>)</h2>
+        <h2 style="font-size:0.98rem;font-weight:800;">Mis Bases (<span id="account-list-count">0</span>)</h2>
         <select id="account-filter-status" onchange="renderAccountList()" style="width:auto;padding:0.35rem 0.55rem;font-size:0.78rem;">
           <option value="all">Todas</option>
-          <option value="with-items">Con Eternals</option>
+          <option value="with-items">Con Brainrots</option>
           <option value="free-space">Con espacio</option>
           <option value="full">Llenas (100%)</option>
         </select>
       </div>
-      <input id="account-search" type="text" oninput="renderAccountList()" placeholder="Buscar cuenta (ej. Cuenta 04, Vault)..." />
+      <input id="account-search" type="text" oninput="renderAccountList()" placeholder="Buscar base (ej. Cuenta 04, Vault)..." />
       <div id="accounts-list" class="acc-list"></div>
     </section>
 
     <section style="display:flex;flex-direction:column;gap:1rem;">
       <div id="selected-account-card" class="panel"></div>
 
-      <div class="panel panel-amber">
+      <div id="quick-add-panel" class="panel panel-amber">
         <div class="row-between" style="flex-wrap:wrap;">
-          <h3 style="font-size:0.85rem;font-weight:800;color:var(--amber);text-transform:uppercase;">⚡ Agregar Eternal Rápido</h3>
+          <h3 style="font-size:0.85rem;font-weight:800;color:var(--amber);text-transform:uppercase;">⚡ Agregar Brainrot Rápido</h3>
           <span id="quick-add-target" style="font-size:0.75rem;background:#1e293b;padding:0.25rem 0.6rem;border-radius:0.5rem;"></span>
         </div>
 
@@ -433,7 +500,7 @@
           </div>
 
           <div>
-            <label class="field-label">Tipo / Mutación</label>
+            <label class="field-label">Mutación (1 por Brainrot)</label>
             <select id="mutation-select" style="margin-bottom:0.45rem;"></select>
             <div style="display:grid;grid-template-columns:90px 1fr;gap:0.5rem;">
               <div>
@@ -450,32 +517,81 @@
                 </select>
               </div>
               <div style="grid-column: 1 / -1;">
-                <label class="field-label">Nota (opcional)</label>
-                <input id="note-input" type="text" placeholder="Ej. Esquina izquierda, lado derecho..." />
+                <label class="field-label">Nota / Pedestal (opcional)</label>
+                <input id="note-input" type="text" placeholder="Ej. Izquierda, Fondo, Lado derecho..." />
               </div>
             </div>
           </div>
         </div>
 
         <button type="button" onclick="addItemToSelectedAccount()" class="btn btn-emerald" style="width:100%;margin-top:0.85rem;padding:0.7rem;">
-          + Guardar en Cuenta
+          + Guardar en esta Base
         </button>
       </div>
 
       <div class="panel">
-        <div class="row-between">
-          <h3 style="font-size:0.95rem;font-weight:800;">Contenido de la Cuenta</h3>
-          <span id="account-items-subtitle" style="font-size:0.75rem;color:var(--muted);"></span>
+        <div class="row-between" style="flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <h3 style="font-size:0.95rem;font-weight:800;">Contenido de la Base (Ordenado por Piso)</h3>
+            <span id="account-items-subtitle" style="font-size:0.75rem;color:var(--muted);"></span>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <select id="inventory-view-mode" onchange="renderSelectedAccount()" style="width:auto;padding:0.35rem 0.6rem;font-size:0.78rem;">
+              <option value="list">📋 Vista Lista</option>
+              <option value="grid">🔲 Vista Pedestales</option>
+            </select>
+            <select id="inventory-floor-filter" onchange="renderSelectedAccount()" style="width:auto;padding:0.35rem 0.6rem;font-size:0.78rem;">
+              <option value="all">Todos los pisos</option>
+              <option value="Piso 1">Solo Piso 1</option>
+              <option value="Piso 2">Solo Piso 2</option>
+              <option value="Piso 3">Solo Piso 3</option>
+              <option value="Sótano">Solo Sótano</option>
+            </select>
+          </div>
         </div>
         <div id="account-inventory-list"></div>
       </div>
     </section>
   </main>
 
+  <!-- TAB 2: TODOS MIS BRAINROTS (CONSOLIDADO GLOBAL) -->
+  <main id="view-global" class="container hidden" style="margin-top:1rem;">
+    <div class="panel">
+      <div class="row-between" style="flex-wrap:wrap;gap:0.65rem;">
+        <div>
+          <h2 style="font-size:1.05rem;font-weight:800;color:var(--amber);">🌐 Todos los Brainrots en Todas las Bases</h2>
+          <p id="global-summary-sub" style="font-size:0.78rem;color:var(--muted);margin-top:0.15rem;"></p>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" onclick="copyGlobalSummary()" class="btn btn-cyan">📋 Copiar Lista Global</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:0.55rem;margin-top:0.85rem;">
+        <input id="global-search" type="text" oninput="renderGlobalInventory()" placeholder="Buscar nombre, # o base..." />
+        <select id="global-mutation-filter" onchange="renderGlobalInventory()"></select>
+        <select id="global-mode-filter" onchange="renderGlobalInventory()">
+          <option value="all">Todos mis Brainrots</option>
+          <option value="duplicates">Solo Repetidos (>1 total)</option>
+          <option value="exact-duplicates">Misma mutación repetida (>1)</option>
+        </select>
+        <select id="global-sort" onchange="renderGlobalInventory()">
+          <option value="id-asc">Orden: # ID (229 → 305)</option>
+          <option value="qty-desc">Orden: Mayor cantidad</option>
+          <option value="income-desc">Orden: Mayor $/s</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="global-inventory-grid" class="catalog-grid"></div>
+  </main>
+
+  <!-- TAB 3: CATALOGO -->
   <main id="view-catalog" class="container hidden" style="margin-top:1rem;">
     <div class="panel" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;justify-content:space-between;">
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;flex:1;min-width:220px;">
-        <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar Eternal por #, nombre o cuenta..." style="flex:1;min-width:180px;" />
+        <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar Eternal por #, nombre, piso o cuenta..." style="flex:1;min-width:180px;" />
+        <select id="catalog-mutation-filter" onchange="renderCatalog()" style="width:auto;"></select>
         <select id="catalog-filter" onchange="renderCatalog()" style="width:auto;">
           <option value="all">Todos (77)</option>
           <option value="owned">Solo conseguidos</option>
@@ -490,21 +606,23 @@
     <div id="catalog-grid" class="catalog-grid"></div>
   </main>
 
+  <!-- TAB 4: RADAR -->
   <main id="view-radar" class="container hidden" style="margin-top:1rem;">
     <div class="panel">
       <h2 style="font-size:1rem;font-weight:800;color:var(--amber);">🧭 Buscador Global y Radar de Espacio</h2>
-      <p style="font-size:0.78rem;color:var(--muted);margin:0.25rem 0 0.75rem;">Ubica al instante en qué cuenta está cualquier Eternal o qué cuentas tienen espacio.</p>
-      <input id="radar-search" type="text" oninput="renderRadar()" placeholder="Escribe nombre de Eternal, mutación (ej. Rainbow) o cuenta..." />
+      <p style="font-size:0.78rem;color:var(--muted);margin:0.25rem 0 0.75rem;">Ubica al instante en qué base y piso está cualquier Brainrot o qué bases tienen espacio.</p>
+      <input id="radar-search" type="text" oninput="renderRadar()" placeholder="Escribe nombre de Eternal, mutación, piso (ej. Sótano) o base..." />
       <div id="radar-search-results" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.45rem;"></div>
 
-      <h3 style="font-size:0.88rem;font-weight:800;margin-top:1.25rem;">Capacidad por Cuenta (Toca para abrir)</h3>
+      <h3 style="font-size:0.88rem;font-weight:800;margin-top:1.25rem;">Capacidad por Base (Toca para abrir)</h3>
       <div id="radar-accounts-grid" class="radar-grid"></div>
     </div>
   </main>
 
+  <!-- MODALS -->
   <div id="modal-edit-account" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="font-size:1.05rem;font-weight:800;">✏️ Editar Cuenta</h3>
+      <h3 style="font-size:1.05rem;font-weight:800;">✏️ Editar Base / Cuenta</h3>
       <div>
         <label class="field-label">Nombre / Identificador</label>
         <input id="edit-acc-name" type="text" />
@@ -532,7 +650,7 @@
 
   <div id="modal-delete-account" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="font-size:1.05rem;font-weight:800;color:#fda4af;">🗑️ Eliminar Cuenta</h3>
+      <h3 style="font-size:1.05rem;font-weight:800;color:#fda4af;">🗑️ Eliminar Base</h3>
       <p id="delete-acc-text" style="font-size:0.85rem;color:#cbd5e1;"></p>
       <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
         <button type="button" onclick="closeModal('modal-delete-account')" class="btn btn-slate">Cancelar</button>
@@ -573,7 +691,7 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
         <div>
-          <label class="field-label">Tipo / Mutación</label>
+          <label class="field-label">Mutación (1 por Brainrot)</label>
           <select id="edit-item-mutation"></select>
         </div>
         <div>
@@ -592,7 +710,7 @@
           <input id="edit-item-qty" type="number" min="1" max="500" />
         </div>
         <div>
-          <label class="field-label">Nota (opcional)</label>
+          <label class="field-label">Nota / Pedestal (opcional)</label>
           <input id="edit-item-note" type="text" placeholder="Ej. Centro, Base..." />
         </div>
       </div>
@@ -605,10 +723,10 @@
 
   <div id="modal-transfer" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="font-size:1.05rem;font-weight:800;">⇄ Mover Eternal a otra Cuenta</h3>
+      <h3 style="font-size:1.05rem;font-weight:800;">⇄ Mover Brainrot a otra Base</h3>
       <p id="transfer-item-label" style="font-size:0.85rem;color:var(--amber);font-weight:700;"></p>
       <div>
-        <label class="field-label">Cuenta Destino</label>
+        <label class="field-label">Base Destino</label>
         <select id="transfer-target-select"></select>
       </div>
       <div>
@@ -626,7 +744,7 @@
     <div class="modal-box" style="max-width:560px;">
       <h3 style="font-size:1.05rem;font-weight:800;">💾 Respaldo y Sincronización Móvil</h3>
       <p style="font-size:0.78rem;color:var(--muted);">
-        En Chrome Android, la forma más segura de guardar una copia externa es tocar <strong>Copiar Código JSON</strong> (o <strong>Copiar Reporte</strong>) y pegarlo en tus Notas / WhatsApp / Drive. Para restaurar, pega el código abajo y pulsa <strong>Restaurar</strong>.
+        Toca <strong>Copiar Código JSON</strong> (o <strong>Copiar Reporte</strong>) y pégalo en tus Notas / WhatsApp / Drive. Para restaurar, pega el código abajo y pulsa <strong>Restaurar</strong>.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
         <button type="button" onclick="copyReadableReport()" class="btn btn-emerald">📋 Copiar Reporte</button>
@@ -728,6 +846,9 @@
       "Jungle", "Spooky", "Halloween", "Lovely", "Toxic", "Christmas", "Crystal",
       "Football", "Muertos", "Summer", "Galaxy", "Zombie", "ICE&FIRE", "Carnival", "Gingerbread"
     ];
+
+    const FLOORS = ["Piso 1", "Piso 2", "Piso 3", "Sótano"];
+    const FLOOR_ORDER = { "Piso 1": 1, "Piso 2": 2, "Piso 3": 3, "Sótano": 4 };
 
     const STORAGE_KEY = "stb_eternals_vault_v3";
     let storageAvailable = true;
@@ -858,16 +979,20 @@
     }
 
     function switchTab(tab) {
-      ["accounts", "catalog", "radar"].forEach(t => {
+      ["accounts", "global", "catalog", "radar"].forEach(t => {
         document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("tab-" + t).classList.toggle("active", t === tab);
       });
+      if (tab === "global") renderGlobalInventory();
       if (tab === "catalog") renderCatalog();
       if (tab === "radar") renderRadar();
     }
 
     function populateSelectors() {
       document.getElementById("mutation-select").innerHTML = MUTATIONS.map(m => `<option value="${m}">${m}</option>`).join("");
+      const mutFilterOpts = `<option value="all">Todas las mutaciones</option>` + MUTATIONS.map(m => `<option value="${m}">${m}</option>`).join("");
+      document.getElementById("global-mutation-filter").innerHTML = mutFilterOpts;
+      document.getElementById("catalog-mutation-filter").innerHTML = mutFilterOpts;
       filterEternalSelect();
     }
 
@@ -928,6 +1053,30 @@
       renderSelectedAccount();
     }
 
+    function prefillFloorAndScroll(floor) {
+      document.getElementById("floor-select").value = floor;
+      const panel = document.getElementById("quick-add-panel");
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("eternal-filter-input").focus();
+      showToast(`Listo para agregar en ${floor}`, "info");
+    }
+
+    function cloneItem(idx) {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc || !acc.items[idx]) return;
+      const src = acc.items[idx];
+      acc.items.push({
+        eternalId: src.eternalId,
+        mutation: src.mutation || "Default",
+        floor: src.floor || "Piso 1",
+        qty: 1,
+        note: src.note || ""
+      });
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+    }
+
     function renderSelectedAccount() {
       const acc = state.accounts.find(a => a.id === state.selectedAccountId);
       if (!acc) return;
@@ -975,21 +1124,110 @@
       const invContainer = document.getElementById("account-inventory-list");
       document.getElementById("account-items-subtitle").textContent = `${acc.items.length} registros · ${used} unidades`;
 
-      if (acc.items.length === 0) {
-        invContainer.innerHTML = `<div style="text-align:center;padding:1.5rem 0.75rem;font-size:0.82rem;color:var(--muted);border:1px dashed var(--border-light);border-radius:0.85rem;margin-top:0.65rem;">Esta cuenta aún no tiene Eternals registrados.</div>`;
+      const viewMode = document.getElementById("inventory-view-mode").value;
+      const floorFilter = document.getElementById("inventory-floor-filter").value;
+
+      if (viewMode === "grid") {
+        const floorsToRender = floorFilter === "all" ? FLOORS : [floorFilter];
+        const slotsPerFloor = Math.max(4, Math.ceil(acc.capacity / 4));
+
+        invContainer.innerHTML = floorsToRender.map(floor => {
+          const floorRecords = acc.items
+            .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
+            .filter(entry => entry.floor === floor)
+            .sort((a, b) => a.item.eternalId - b.item.eternalId);
+
+          const expandedSlots = [];
+          floorRecords.forEach(rec => {
+            const count = Math.max(1, Number(rec.item.qty || 1));
+            for (let k = 0; k < count; k++) {
+              expandedSlots.push(rec);
+            }
+          });
+
+          const totalCards = Math.max(slotsPerFloor, expandedSlots.length);
+          const cardsHtml = [];
+          for (let s = 0; s < totalCards; s++) {
+            if (s < expandedSlots.length) {
+              const { item, origIdx } = expandedSlots[s];
+              const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
+              cardsHtml.push(`
+                <div onclick="openEditItemModal(${origIdx})" class="pedestal-slot pedestal-occupied" title="Toca para editar">
+                  <div class="row-between">
+                    <span style="font-size:0.68rem;font-weight:800;color:var(--amber);">#${et.id}</span>
+                    <span style="font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:999px;background:rgba(168,85,247,0.28);color:#e9d5ff;">${item.mutation}</span>
+                  </div>
+                  <div style="font-size:0.78rem;font-weight:800;color:#fff;margin:0.2rem 0;line-height:1.2;">${et.name}</div>
+                  <div style="font-size:0.67rem;color:#6ee7b7;">$${et.income}M/s${item.note ? ' · ' + item.note : ''}</div>
+                </div>
+              `);
+            } else {
+              cardsHtml.push(`
+                <div onclick="prefillFloorAndScroll('${floor}')" class="pedestal-slot pedestal-empty">
+                  <span style="font-size:1rem;font-weight:800;">+</span>
+                  <span style="font-size:0.68rem;font-weight:700;">Pedestal libre</span>
+                </div>
+              `);
+            }
+          }
+
+          return `
+            <div class="pedestal-floor-block">
+              <div class="row-between">
+                <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${expandedSlots.length} ocupados</span>
+              </div>
+              <div class="pedestal-grid">${cardsHtml.join("")}</div>
+            </div>
+          `;
+        }).join("");
         return;
       }
 
-      invContainer.innerHTML = acc.items.map((item, idx) => {
+      if (acc.items.length === 0) {
+        invContainer.innerHTML = `<div style="text-align:center;padding:1.5rem 0.75rem;font-size:0.82rem;color:var(--muted);border:1px dashed var(--border-light);border-radius:0.85rem;margin-top:0.65rem;">Esta base aún no tiene Brainrots registrados.</div>`;
+        return;
+      }
+
+      const indexedItems = acc.items
+        .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
+        .filter(entry => floorFilter === "all" || entry.floor === floorFilter)
+        .sort((a, b) => {
+          const fa = FLOOR_ORDER[a.floor] || 99;
+          const fb = FLOOR_ORDER[b.floor] || 99;
+          if (fa !== fb) return fa - fb;
+          return a.item.eternalId - b.item.eternalId;
+        });
+
+      if (indexedItems.length === 0) {
+        invContainer.innerHTML = `<div style="text-align:center;padding:1.25rem 0.75rem;font-size:0.82rem;color:var(--muted);border:1px dashed var(--border-light);border-radius:0.85rem;margin-top:0.65rem;">No hay Brainrots registrados en ${floorFilter}.</div>`;
+        return;
+      }
+
+      let lastFloor = null;
+      invContainer.innerHTML = indexedItems.map(({ item, origIdx, floor }) => {
         const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
+        const floorUnits = acc.items
+          .filter(x => (x.floor || "Piso 1") === floor)
+          .reduce((s, x) => s + Number(x.qty || 0), 0);
+
+        const headerHtml = floor !== lastFloor
+          ? `<div class="floor-header">
+               <span>🏠 ${floor}</span>
+               <span>${floorUnits} unidades</span>
+             </div>`
+          : "";
+        lastFloor = floor;
+
         return `
+          ${headerHtml}
           <div class="inv-item">
             <div>
               <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                 <span style="font-size:0.72rem;font-weight:800;padding:0.15rem 0.45rem;border-radius:0.4rem;background:#1e293b;color:var(--amber);">#${et.id}</span>
                 <strong style="font-size:0.9rem;">${et.name}</strong>
                 <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:999px;background:rgba(168,85,247,0.2);color:#d8b4fe;">${item.mutation}</span>
-                <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:999px;background:rgba(34,211,238,0.16);color:#67e8f9;border:1px solid rgba(34,211,238,0.35);">🏠 ${item.floor || 'Piso 1'}</span>
+                <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:999px;background:rgba(34,211,238,0.16);color:#67e8f9;border:1px solid rgba(34,211,238,0.35);">🏠 ${floor}</span>
               </div>
               <div style="font-size:0.75rem;color:var(--muted);margin-top:0.25rem;">
                 Base: $${et.income}M/s · Subtotal: <strong style="color:#6ee7b7;">$${(et.income * item.qty).toLocaleString()} M/s</strong>
@@ -997,15 +1235,16 @@
               </div>
             </div>
 
-            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
               <div class="qty-box">
-                <button type="button" onclick="changeItemQty(${idx}, -1)">−</button>
+                <button type="button" onclick="changeItemQty(${origIdx}, -1)">−</button>
                 <span>${item.qty}</span>
-                <button type="button" onclick="changeItemQty(${idx}, 1)">+</button>
+                <button type="button" onclick="changeItemQty(${origIdx}, 1)">+</button>
               </div>
-              <button type="button" onclick="openEditItemModal(${idx})" class="btn btn-slate" style="padding:0.4rem 0.6rem;font-size:0.75rem;">✏️ Editar</button>
-              <button type="button" onclick="openTransferModal(${idx})" class="btn btn-indigo" style="padding:0.4rem 0.6rem;font-size:0.75rem;">⇄ Mover</button>
-              <button type="button" onclick="removeItem(${idx})" class="btn btn-rose" style="padding:0.4rem 0.55rem;font-size:0.75rem;">✕</button>
+              <button type="button" onclick="cloneItem(${origIdx})" class="btn btn-cyan" style="padding:0.4rem 0.55rem;font-size:0.75rem;" title="Duplicar fila">⧉ Clonar</button>
+              <button type="button" onclick="openEditItemModal(${origIdx})" class="btn btn-slate" style="padding:0.4rem 0.55rem;font-size:0.75rem;">✏️ Editar</button>
+              <button type="button" onclick="openTransferModal(${origIdx})" class="btn btn-indigo" style="padding:0.4rem 0.55rem;font-size:0.75rem;">⇄ Mover</button>
+              <button type="button" onclick="removeItem(${origIdx})" class="btn btn-rose" style="padding:0.4rem 0.5rem;font-size:0.75rem;">✕</button>
             </div>
           </div>
         `;
@@ -1059,8 +1298,161 @@
       renderSelectedAccount();
     }
 
+    // GLOBAL CONSOLIDATED INVENTORY (ALL BRAINROTS ACROSS ALL BASES)
+    function buildGlobalConsolidatedData() {
+      const map = {};
+      state.accounts.forEach(acc => {
+        acc.items.forEach(it => {
+          const q = Number(it.qty || 0);
+          if (q <= 0) return;
+          if (!map[it.eternalId]) {
+            const et = ETERNALS_DATA.find(e => e.id === it.eternalId) || { id: it.eternalId, name: "Desconocido", income: 0 };
+            map[it.eternalId] = {
+              et,
+              totalQty: 0,
+              byMutation: {},
+              locations: []
+            };
+          }
+          const entry = map[it.eternalId];
+          entry.totalQty += q;
+          const mut = it.mutation || "Default";
+          entry.byMutation[mut] = (entry.byMutation[mut] || 0) + q;
+          entry.locations.push({
+            accountId: acc.id,
+            accountName: acc.name,
+            mutation: mut,
+            floor: it.floor || "Piso 1",
+            qty: q,
+            note: it.note || ""
+          });
+        });
+      });
+      return Object.values(map);
+    }
+
+    function renderGlobalInventory() {
+      const search = document.getElementById("global-search").value.trim().toLowerCase();
+      const mutFilter = document.getElementById("global-mutation-filter").value;
+      const modeFilter = document.getElementById("global-mode-filter").value;
+      const sortMode = document.getElementById("global-sort").value;
+      const grid = document.getElementById("global-inventory-grid");
+
+      let list = buildGlobalConsolidatedData();
+
+      // Filter by mutation
+      if (mutFilter !== "all") {
+        list = list
+          .map(item => {
+            const filteredLocs = item.locations.filter(l => l.mutation === mutFilter);
+            const filteredQty = filteredLocs.reduce((s, l) => s + l.qty, 0);
+            return {
+              ...item,
+              totalQty: filteredQty,
+              byMutation: filteredQty > 0 ? { [mutFilter]: filteredQty } : {},
+              locations: filteredLocs
+            };
+          })
+          .filter(item => item.totalQty > 0);
+      }
+
+      // Filter by duplicates mode
+      if (modeFilter === "duplicates") {
+        list = list.filter(item => item.totalQty > 1);
+      } else if (modeFilter === "exact-duplicates") {
+        list = list.filter(item => Object.values(item.byMutation).some(cnt => cnt > 1));
+      }
+
+      // Search filter
+      if (search) {
+        list = list.filter(item =>
+          String(item.et.id).includes(search) ||
+          item.et.name.toLowerCase().includes(search) ||
+          item.locations.some(l =>
+            l.accountName.toLowerCase().includes(search) ||
+            l.floor.toLowerCase().includes(search) ||
+            l.mutation.toLowerCase().includes(search)
+          )
+        );
+      }
+
+      // Sort
+      list.sort((a, b) => {
+        if (sortMode === "qty-desc") return b.totalQty - a.totalQty || a.et.id - b.et.id;
+        if (sortMode === "income-desc") return (b.et.income * b.totalQty) - (a.et.income * a.totalQty);
+        return a.et.id - b.et.id;
+      });
+
+      const totalUnitsShown = list.reduce((s, x) => s + x.totalQty, 0);
+      const totalTradesAvail = list.reduce((s, x) => s + Math.max(0, x.totalQty - 1), 0);
+      document.getElementById("global-summary-sub").textContent =
+        `Mostrando ${list.length} especies distintas (${totalUnitsShown} unidades totales · ${totalTradesAvail} repetidos disponibles para trade)`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem;">No hay Brainrots registrados que coincidan con este filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const mutBadges = Object.entries(item.byMutation)
+          .map(([m, c]) => `<span style="font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:999px;background:rgba(168,85,247,0.22);color:#e9d5ff;font-weight:700;">${c}x ${m}</span>`)
+          .join(" ");
+
+        const sortedLocs = item.locations.slice().sort((a, b) =>
+          a.accountName.localeCompare(b.accountName) || (FLOOR_ORDER[a.floor] || 9) - (FLOOR_ORDER[b.floor] || 9)
+        );
+
+        return `
+          <div class="cat-card" style="border-left:4px solid ${item.totalQty > 1 ? '#fbbf24' : '#10b981'};">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <span style="font-size:0.72rem;color:var(--muted);font-weight:700;">#${item.et.id}</span>
+                <h3 style="font-size:0.98rem;font-weight:800;">${item.et.name}</h3>
+              </div>
+              <span style="font-size:0.78rem;font-weight:800;padding:0.2rem 0.6rem;border-radius:0.5rem;background:rgba(16,185,129,0.2);color:#6ee7b7;">
+                Total: ${item.totalQty}x
+              </span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem;">
+              ${mutBadges}
+            </div>
+
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:0.4rem;">
+              Ingreso combinado: <strong style="color:#22d3ee;">$${(item.et.income * item.totalQty).toLocaleString()} M/s</strong>
+              ${item.totalQty > 1 ? ` · <span style="color:var(--amber);font-weight:700;">+${item.totalQty - 1} repetido(s)</span>` : ''}
+            </div>
+
+            <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.3rem;">
+              ${sortedLocs.map(l => `
+                <div onclick="jumpToAccount('${l.accountId}')" class="row-between" style="cursor:pointer;font-size:0.74rem;background:#090d16;padding:0.35rem 0.55rem;border-radius:0.5rem;">
+                  <span style="color:#a5b4fc;font-weight:700;">${l.accountName}</span>
+                  <span style="color:#67e8f9;font-weight:700;">${l.qty}x ${l.mutation} · ${l.floor}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyGlobalSummary() {
+      const list = buildGlobalConsolidatedData().sort((a, b) => a.et.id - b.et.id);
+      const lines = ["=== TODOS MIS BRAINROTS (CONSOLIDADO GLOBAL) ==="];
+      list.forEach(item => {
+        const muts = Object.entries(item.byMutation).map(([m, c]) => `${c}x ${m}`).join(", ");
+        const bases = item.locations.map(l => `${l.accountName} (${l.floor}: ${l.qty}x ${l.mutation})`).join(" | ");
+        lines.push(`#${item.et.id} ${item.et.name} — Total: ${item.totalQty}x [${muts}] -> ${bases}`);
+      });
+      if (lines.length === 1) lines.push("(Aún no tienes Brainrots registrados)");
+      openBackupModal();
+      safeCopyText(lines.join("
+"), "Lista global copiada al portapapeles");
+    }
+
     function renderCatalog() {
       const search = document.getElementById("catalog-search").value.trim().toLowerCase();
+      const mutFilter = document.getElementById("catalog-mutation-filter").value;
       const filter = document.getElementById("catalog-filter").value;
       const groupBy8 = document.getElementById("group-by-8-toggle").checked;
       const grid = document.getElementById("catalog-grid");
@@ -1069,6 +1461,7 @@
       state.accounts.forEach(acc => {
         acc.items.forEach(it => {
           if (it.qty > 0) {
+            if (mutFilter !== "all" && it.mutation !== mutFilter) return;
             if (!locationsMap[it.eternalId]) locationsMap[it.eternalId] = [];
             locationsMap[it.eternalId].push({
               accountId: acc.id,
@@ -1093,7 +1486,7 @@
       grid.innerHTML = filtered.map(et => {
         const originalIdx = ETERNALS_DATA.findIndex(x => x.id === et.id);
         const grpClass = groupBy8 ? "grp-" + (Math.floor(originalIdx / 8) % 8) : "";
-        const locs = locationsMap[et.id] || [];
+        const locs = (locationsMap[et.id] || []).slice().sort((a, b) => (FLOOR_ORDER[a.floor] || 9) - (FLOOR_ORDER[b.floor] || 9));
         const totalOwned = locs.reduce((s, l) => s + l.qty, 0);
 
         return `
@@ -1110,7 +1503,7 @@
             <div style="font-size:0.74rem;color:var(--muted);margin-top:0.2rem;">Ingreso base: $${et.income} M/s</div>
             <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.3rem;">
               ${locs.length === 0
-                ? `<span style="font-size:0.74rem;color:#64748b;">Sin registrar en cuentas</span>`
+                ? `<span style="font-size:0.74rem;color:#64748b;">Sin registrar en bases</span>`
                 : locs.map(l => `
                     <div onclick="jumpToAccount('${l.accountId}')" class="row-between" style="cursor:pointer;font-size:0.75rem;background:#090d16;padding:0.35rem 0.55rem;border-radius:0.5rem;">
                       <span style="color:#a5b4fc;font-weight:700;">${l.accountName}</span>
@@ -1136,7 +1529,7 @@
       const resBox = document.getElementById("radar-search-results");
 
       if (!q) {
-        resBox.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">Escribe arriba para localizar cualquier Eternal entre todas tus cuentas.</div>`;
+        resBox.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">Escribe arriba para localizar cualquier Brainrot entre todas tus bases.</div>`;
       } else {
         const matches = [];
         state.accounts.forEach(acc => {
@@ -1150,13 +1543,16 @@
           });
         });
 
+        matches.sort((a, b) => (FLOOR_ORDER[a.it.floor || "Piso 1"] || 9) - (FLOOR_ORDER[b.it.floor || "Piso 1"] || 9));
+
         resBox.innerHTML = matches.length === 0
           ? `<div style="font-size:0.8rem;color:#fda4af;">No se encontraron coincidencias para "${q}".</div>`
           : matches.map(m => `
               <div onclick="jumpToAccount('${m.acc.id}')" class="row-between" style="cursor:pointer;padding:0.65rem;border-radius:0.75rem;background:#090d16;border:1px solid var(--border-light);">
                 <div>
                   <strong style="color:var(--amber);font-size:0.85rem;">#${m.et.id} ${m.et.name}</strong>
-                  <span style="font-size:0.72rem;background:rgba(168,85,247,0.2);color:#d8b4fe;padding:0.1rem 0.45rem;border-radius:0.4rem;margin-left:0.35rem;">${m.it.mutation}</span><span style="font-size:0.72rem;background:rgba(34,211,238,0.16);color:#67e8f9;padding:0.1rem 0.45rem;border-radius:0.4rem;margin-left:0.3rem;">${m.it.floor || 'Piso 1'}</span>
+                  <span style="font-size:0.72rem;background:rgba(168,85,247,0.2);color:#d8b4fe;padding:0.1rem 0.45rem;border-radius:0.4rem;margin-left:0.35rem;">${m.it.mutation}</span>
+                  <span style="font-size:0.72rem;background:rgba(34,211,238,0.16);color:#67e8f9;padding:0.1rem 0.45rem;border-radius:0.4rem;margin-left:0.3rem;">${m.it.floor || 'Piso 1'}</span>
                   <div style="font-size:0.75rem;color:var(--muted);margin-top:0.15rem;">Ubicación: <strong style="color:#fff;">${m.acc.name}</strong></div>
                 </div>
                 <strong style="color:#6ee7b7;">${m.it.qty}x</strong>
@@ -1210,7 +1606,7 @@
     function openDeleteAccountModal() {
       const acc = state.accounts.find(a => a.id === state.selectedAccountId);
       if (!acc || state.accounts.length <= 1) return;
-      document.getElementById("delete-acc-text").textContent = `¿Seguro que quieres eliminar "${acc.name}" y todos los Eternals registrados dentro de ella?`;
+      document.getElementById("delete-acc-text").textContent = `¿Seguro que quieres eliminar "${acc.name}" y todos los Brainrots registrados dentro de ella?`;
       document.getElementById("modal-delete-account").classList.remove("hidden");
     }
 
@@ -1396,12 +1792,15 @@
       state.accounts.forEach(acc => {
         if (acc.items.length === 0) return;
         lines.push(`\n📦 ${acc.name} (${getAccountUsedSlots(acc)}/${acc.capacity} slots):`);
-        acc.items.forEach(it => {
-          const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
-          lines.push(`  - ${it.qty}x #${et.id} ${et.name} [${it.mutation} | ${it.floor || 'Piso 1'}]${it.note ? ' (' + it.note + ')' : ''}`);
-        });
+        acc.items
+          .slice()
+          .sort((a, b) => (FLOOR_ORDER[a.floor || "Piso 1"] || 9) - (FLOOR_ORDER[b.floor || "Piso 1"] || 9) || a.eternalId - b.eternalId)
+          .forEach(it => {
+            const et = ETERNALS_DATA.find(e => e.id === it.eternalId);
+            lines.push(`  - ${it.qty}x #${et.id} ${et.name} [${it.mutation} | ${it.floor || 'Piso 1'}]${it.note ? ' (' + it.note + ')' : ''}`);
+          });
       });
-      if (lines.length === 1) lines.push("\n(Aún no hay Eternals registrados)");
+      if (lines.length === 1) lines.push("\n(Aún no hay Brainrots registrados)");
       safeCopyText(lines.join("\n"), "Reporte por cuenta copiado al portapapeles");
     }
 
