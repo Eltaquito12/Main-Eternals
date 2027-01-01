@@ -560,9 +560,10 @@
               <div>
                 <label class="field-label">Piso / Zona</label>
                 <select id="floor-select">
-                  <option value="Piso 1">Piso 1 (hasta 10 slots)</option>
-                  <option value="Piso 2">Piso 2 (hasta 8 slots)</option>
-                  <option value="Piso 3">Piso 3 (hasta 10 slots)</option>
+                  <option value="Piso 1">Piso 1</option>
+                  <option value="Piso 2">Piso 2</option>
+                  <option value="Piso 3">Piso 3</option>
+                  <option value="Sótano">Sótano</option>
                 </select>
               </div>
               <div style="grid-column: 1 / -1;">
@@ -594,6 +595,7 @@
               <option value="Piso 1">Solo Piso 1</option>
               <option value="Piso 2">Solo Piso 2</option>
               <option value="Piso 3">Solo Piso 3</option>
+              <option value="Sótano">Solo Sótano</option>
             </select>
           </div>
         </div>
@@ -720,7 +722,7 @@
         <input id="new-acc-name" type="text" placeholder="Nombre (ej. Vault 16 - Xbox)" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
           <input id="new-acc-tag" type="text" value="Vault" placeholder="Etiqueta" />
-          <input id="new-acc-cap" type="number" value="28" min="1" placeholder="Slots (28)" />
+          <input id="new-acc-cap" type="number" value="34" min="1" placeholder="Slots (34)" />
         </div>
         <button type="button" onclick="createSingleAccount()" class="btn btn-emerald" style="width:100%;">Crear Cuenta</button>
       </div>
@@ -748,6 +750,7 @@
             <option value="Piso 1">Piso 1</option>
             <option value="Piso 2">Piso 2</option>
             <option value="Piso 3">Piso 3</option>
+            <option value="Sótano">Sótano</option>
           </select>
         </div>
       </div>
@@ -905,20 +908,65 @@
       "Football", "Muertos", "Summer", "Galaxy", "Zombie", "ICE&FIRE", "Carnival", "Gingerbread"
     ];
 
-    const FLOORS = ["Piso 1", "Piso 2", "Piso 3"];
+    const FLOORS = ["Piso 1", "Piso 2", "Piso 3", "Sótano"];
     const FLOOR_ORDER = { "Piso 1": 1, "Piso 2": 2, "Piso 3": 3, "Sótano": 4 };
 
-    function getFloorSlotDistribution(capacity) {
+    function getBaseFloorLayout(capacity) {
       const cap = Math.max(0, Number(capacity || 0));
-      // Piso 1: 10 slots, Piso 2: 8 slots, Piso 3: 10 slots (total 28).
-      // Si la capacidad es menor a 28, se reducen slots desde arriba hacia abajo (Piso 3 -> Piso 2 -> Piso 1).
-      const p1 = Math.min(10, cap);
-      const p2 = Math.min(8, Math.max(0, cap - 10));
-      const p3 = cap > 28 ? (10 + (cap - 28)) : Math.min(10, Math.max(0, cap - 18));
+
+      // Regla de 34 slots (máximo base):
+      // Piso 1: 5 izq, 3 der (8) | Piso 2: 3 izq, 5 der (8) | Piso 3: 5 izq, 5 der (10) | Sótano: 5 izq, 3 der (8)
+      if (cap >= 34) {
+        const extraBasement = cap - 34;
+        return {
+          "Piso 1": { left: 5, right: 3, total: 8 },
+          "Piso 2": { left: 3, right: 5, total: 8 },
+          "Piso 3": { left: 5, right: 5, total: 10 },
+          "Sótano": { left: 5, right: 3 + extraBasement, total: 8 + extraBasement }
+        };
+      }
+
+      // Reduciendo desde 34: primero se reduce el Sótano hasta 0 (en 26 slots)
+      if (cap >= 26) {
+        const basementTotal = cap - 26;
+        const basementLeft = Math.min(5, basementTotal);
+        const basementRight = Math.max(0, basementTotal - 5);
+        return {
+          "Piso 1": { left: 5, right: 3, total: 8 },
+          "Piso 2": { left: 3, right: 5, total: 8 },
+          "Piso 3": { left: 5, right: 5, total: 10 },
+          "Sótano": { left: basementLeft, right: basementRight, total: basementTotal }
+        };
+      }
+
+      // Por debajo de 26: se empieza a bajar desde arriba (Piso 3 -> Piso 2 -> Piso 1)
+      const p1Total = Math.min(10, cap);
+      const p1Left = Math.min(5, p1Total);
+      const p1Right = Math.max(0, p1Total - 5);
+
+      const p2Total = Math.min(8, Math.max(0, cap - 10));
+      const p2Left = Math.min(3, p2Total);
+      const p2Right = Math.max(0, p2Total - 3);
+
+      const p3Total = Math.min(10, Math.max(0, cap - 18));
+      const p3Left = Math.min(5, p3Total);
+      const p3Right = Math.max(0, p3Total - 5);
+
       return {
-        "Piso 1": p1,
-        "Piso 2": p2,
-        "Piso 3": p3
+        "Piso 1": { left: p1Left, right: p1Right, total: p1Total },
+        "Piso 2": { left: p2Left, right: p2Right, total: p2Total },
+        "Piso 3": { left: p3Left, right: p3Right, total: p3Total },
+        "Sótano": { left: 0, right: 0, total: 0 }
+      };
+    }
+
+    function getFloorSlotDistribution(capacity) {
+      const layout = getBaseFloorLayout(capacity);
+      return {
+        "Piso 1": layout["Piso 1"].total,
+        "Piso 2": layout["Piso 2"].total,
+        "Piso 3": layout["Piso 3"].total,
+        "Sótano": layout["Sótano"].total
       };
     }
 
@@ -928,7 +976,7 @@
     let state = { accounts: [], selectedAccountId: null };
     let transferContext = null;
     let editItemContext = null;
-    let pedestalMoveSource = null; // { floor, slotNum, origIdx, unitOffset }
+    let pedestalMoveSource = null;
 
     function showToast(msg, type = "info") {
       const container = document.getElementById("toast-container");
@@ -973,7 +1021,7 @@
           id: "acc_" + i + "_" + Date.now(),
           name: i === 1 ? "Cuenta 01 - Principal" : `Cuenta ${num} - Vault`,
           tag: i === 1 ? "Principal" : "Vault",
-          capacity: 28,
+          capacity: 34,
           note: "",
           items: []
         });
@@ -989,7 +1037,7 @@
         id: acc.id || ("acc_" + (idx + 1) + "_" + Date.now()),
         name: acc.name || ("Cuenta " + String(idx + 1).padStart(2, "0")),
         tag: acc.tag || "Vault",
-        capacity: Math.max(1, Number(acc.capacity || 25)),
+        capacity: Math.max(1, Number(acc.capacity || 34)),
         note: acc.note || "",
         items: Array.isArray(acc.items) ? acc.items.map(it => ({
           eternalId: Number(it.eternalId || 229),
@@ -1231,14 +1279,11 @@
       const floorFilter = document.getElementById("inventory-floor-filter").value;
 
       if (viewMode === "grid") {
+        const floorLayout = getBaseFloorLayout(acc.capacity);
         const floorDist = getFloorSlotDistribution(acc.capacity);
         const activeFloors = FLOORS.slice();
-        if (acc.items.some(it => it.floor === "Sótano")) {
-          activeFloors.push("Sótano");
-        }
         const floorsToRender = floorFilter === "all" ? activeFloors : [floorFilter];
 
-        // Build per-floor slot maps (1-based slot numbers)
         const floorSlotMaps = {};
         let assignedAnySlot = false;
 
@@ -1248,7 +1293,6 @@
             .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
             .filter(entry => entry.floor === fl);
 
-          // Expand each record into individual pedestal units
           const units = [];
           floorRecords.forEach(rec => {
             const count = Math.max(1, Number(rec.item.qty || 1));
@@ -1269,7 +1313,6 @@
           );
           const slotArr = new Array(maxSlotNeeded).fill(null);
 
-          // 1. Place units with explicit slot first
           const unplaced = [];
           units.forEach(u => {
             if (u.preferredSlot && u.preferredSlot >= 1 && u.preferredSlot <= slotArr.length && !slotArr[u.preferredSlot - 1]) {
@@ -1279,7 +1322,6 @@
             }
           });
 
-          // 2. Place remaining units into first free pedestals
           let cursor = 0;
           unplaced.forEach(u => {
             while (cursor < slotArr.length && slotArr[cursor] !== null) cursor++;
@@ -1306,7 +1348,7 @@
              </div>`
           : `<div style="margin-top:0.65rem;font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
                <span>💡 Toca <strong>⇄</strong> en un pedestal (o arrástralo en PC) para cambiarlo de lugar o de piso.</span>
-               <span>Distribución actual: P1 (${floorDist["Piso 1"]}) · P2 (${floorDist["Piso 2"]}) · P3 (${floorDist["Piso 3"]})</span>
+               <span>Base (${acc.capacity}): P1 (${floorDist["Piso 1"]}) · P2 (${floorDist["Piso 2"]}) · P3 (${floorDist["Piso 3"]}) · Sótano (${floorDist["Sótano"]})</span>
              </div>`;
 
         invContainer.innerHTML = bannerHtml + floorsToRender.map(floor => {
@@ -1319,7 +1361,7 @@
               <div class="pedestal-floor-block" style="opacity:0.65;">
                 <div class="row-between">
                   <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
-                  <span style="font-size:0.73rem;color:var(--muted);">0 / 0 slots (bloqueado por capacidad ${acc.capacity})</span>
+                  <span style="font-size:0.73rem;color:var(--muted);">0 / 0 slots (capacidad ${acc.capacity})</span>
                 </div>
               </div>
             `;
@@ -1377,11 +1419,8 @@
             }
           };
 
-          // Distribución por lado:
-          // Piso 2: Izquierda 3 slots, Derecha 5 slots (total 8)
-          // Piso 1 y Piso 3: Izquierda 5 slots, Derecha 5 slots (total 10)
-          const leftMax = floor === "Piso 2" ? 3 : 5;
-          const leftCount = Math.min(leftMax, slotArr.length);
+          const flLayout = floorLayout[floor] || { left: 5, right: 5 };
+          const leftCount = Math.min(flLayout.left, slotArr.length);
           const leftIndices = [];
           const rightIndices = [];
           for (let i = 0; i < slotArr.length; i++) {
@@ -1559,7 +1598,6 @@
         rec.qty = 1;
         return rec;
       }
-      // Split 1 unit out of a stacked record so it can sit on its own pedestal
       rec.qty = Number(rec.qty) - 1;
       const single = {
         eternalId: rec.eternalId,
@@ -1631,7 +1669,6 @@
       }
       const targetUnit = findRecordAtPedestal(acc, dst.floor, dst.slotNum);
 
-      // Extract single-unit objects so swaps/moves affect 1 pedestal cleanly
       const srcSingle = splitSingleUnitFromRecord(acc, sourceUnit.origIdx);
       let dstSingle = null;
       if (targetUnit) {
@@ -1715,7 +1752,7 @@
       renderSelectedAccount();
     }
 
-    // GLOBAL CONSOLIDATED INVENTORY (ALL BRAINROTS ACROSS ALL BASES)
+    // GLOBAL CONSOLIDATED INVENTORY
     function buildGlobalConsolidatedData() {
       const map = {};
       state.accounts.forEach(acc => {
@@ -1724,12 +1761,7 @@
           if (q <= 0) return;
           if (!map[it.eternalId]) {
             const et = ETERNALS_DATA.find(e => e.id === it.eternalId) || { id: it.eternalId, name: "Desconocido", income: 0 };
-            map[it.eternalId] = {
-              et,
-              totalQty: 0,
-              byMutation: {},
-              locations: []
-            };
+            map[it.eternalId] = { et, totalQty: 0, byMutation: {}, locations: [] };
           }
           const entry = map[it.eternalId];
           entry.totalQty += q;
@@ -1756,44 +1788,26 @@
       const grid = document.getElementById("global-inventory-grid");
 
       let list = buildGlobalConsolidatedData();
-
-      // Filter by mutation
       if (mutFilter !== "all") {
         list = list
           .map(item => {
             const filteredLocs = item.locations.filter(l => l.mutation === mutFilter);
             const filteredQty = filteredLocs.reduce((s, l) => s + l.qty, 0);
-            return {
-              ...item,
-              totalQty: filteredQty,
-              byMutation: filteredQty > 0 ? { [mutFilter]: filteredQty } : {},
-              locations: filteredLocs
-            };
+            return { ...item, totalQty: filteredQty, byMutation: filteredQty > 0 ? { [mutFilter]: filteredQty } : {}, locations: filteredLocs };
           })
           .filter(item => item.totalQty > 0);
       }
+      if (modeFilter === "duplicates") list = list.filter(item => item.totalQty > 1);
+      else if (modeFilter === "exact-duplicates") list = list.filter(item => Object.values(item.byMutation).some(cnt => cnt > 1));
 
-      // Filter by duplicates mode
-      if (modeFilter === "duplicates") {
-        list = list.filter(item => item.totalQty > 1);
-      } else if (modeFilter === "exact-duplicates") {
-        list = list.filter(item => Object.values(item.byMutation).some(cnt => cnt > 1));
-      }
-
-      // Search filter
       if (search) {
         list = list.filter(item =>
           String(item.et.id).includes(search) ||
           item.et.name.toLowerCase().includes(search) ||
-          item.locations.some(l =>
-            l.accountName.toLowerCase().includes(search) ||
-            l.floor.toLowerCase().includes(search) ||
-            l.mutation.toLowerCase().includes(search)
-          )
+          item.locations.some(l => l.accountName.toLowerCase().includes(search) || l.floor.toLowerCase().includes(search) || l.mutation.toLowerCase().includes(search))
         );
       }
 
-      // Sort
       list.sort((a, b) => {
         if (sortMode === "qty-desc") return b.totalQty - a.totalQty || a.et.id - b.et.id;
         if (sortMode === "income-desc") return (b.et.income * b.totalQty) - (a.et.income * a.totalQty);
@@ -1826,20 +1840,13 @@
                 <span style="font-size:0.72rem;color:var(--muted);font-weight:700;">#${item.et.id}</span>
                 <h3 style="font-size:0.98rem;font-weight:800;">${item.et.name}</h3>
               </div>
-              <span style="font-size:0.78rem;font-weight:800;padding:0.2rem 0.6rem;border-radius:0.5rem;background:rgba(16,185,129,0.2);color:#6ee7b7;">
-                Total: ${item.totalQty}x
-              </span>
+              <span style="font-size:0.78rem;font-weight:800;padding:0.2rem 0.6rem;border-radius:0.5rem;background:rgba(16,185,129,0.2);color:#6ee7b7;">Total: ${item.totalQty}x</span>
             </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem;">
-              ${mutBadges}
-            </div>
-
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem;">${mutBadges}</div>
             <div style="font-size:0.73rem;color:var(--muted);margin-top:0.4rem;">
               Ingreso combinado: <strong style="color:#22d3ee;">$${(item.et.income * item.totalQty).toLocaleString()} M/s</strong>
               ${item.totalQty > 1 ? ` · <span style="color:var(--amber);font-weight:700;">+${item.totalQty - 1} repetido(s)</span>` : ''}
             </div>
-
             <div style="margin-top:0.6rem;padding-top:0.5rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:0.3rem;">
               ${sortedLocs.map(l => `
                 <div onclick="jumpToAccount('${l.accountId}')" class="row-between" style="cursor:pointer;font-size:0.74rem;background:#090d16;padding:0.35rem 0.55rem;border-radius:0.5rem;">
@@ -1879,13 +1886,7 @@
           if (it.qty > 0) {
             if (mutFilter !== "all" && it.mutation !== mutFilter) return;
             if (!locationsMap[it.eternalId]) locationsMap[it.eternalId] = [];
-            locationsMap[it.eternalId].push({
-              accountId: acc.id,
-              accountName: acc.name,
-              mutation: it.mutation,
-              floor: it.floor || "Piso 1",
-              qty: it.qty
-            });
+            locationsMap[it.eternalId].push({ accountId: acc.id, accountName: acc.name, mutation: it.mutation, floor: it.floor || "Piso 1", qty: it.qty });
           }
         });
       });
@@ -1958,9 +1959,7 @@
             }
           });
         });
-
         matches.sort((a, b) => (FLOOR_ORDER[a.it.floor || "Piso 1"] || 9) - (FLOOR_ORDER[b.it.floor || "Piso 1"] || 9));
-
         resBox.innerHTML = matches.length === 0
           ? `<div style="font-size:0.8rem;color:#fda4af;">No se encontraron coincidencias para "${q}".</div>`
           : matches.map(m => `
@@ -1992,9 +1991,7 @@
       }).join("");
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-    }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     function openEditAccountModal() {
       const acc = state.accounts.find(a => a.id === state.selectedAccountId);
@@ -2011,7 +2008,7 @@
       if (!acc) return;
       acc.name = document.getElementById("edit-acc-name").value.trim() || acc.name;
       acc.tag = document.getElementById("edit-acc-tag").value.trim();
-      acc.capacity = Math.max(1, Number(document.getElementById("edit-acc-cap").value || 25));
+      acc.capacity = Math.max(1, Number(document.getElementById("edit-acc-cap").value || 34));
       acc.note = document.getElementById("edit-acc-note").value.trim();
       saveState(true);
       renderAccountList();
@@ -2036,9 +2033,7 @@
       closeModal("modal-delete-account");
     }
 
-    function openBulkModal() {
-      document.getElementById("modal-bulk").classList.remove("hidden");
-    }
+    function openBulkModal() { document.getElementById("modal-bulk").classList.remove("hidden"); }
 
     function createAccountBatch(count) {
       const start = state.accounts.length + 1;
@@ -2048,7 +2043,7 @@
           id: "acc_" + (start + i) + "_" + Math.random().toString(36).slice(2, 7),
           name: `Cuenta ${num} - Vault`,
           tag: "Vault",
-          capacity: 28,
+          capacity: 34,
           note: "",
           items: []
         });
@@ -2062,11 +2057,8 @@
     function createSingleAccount() {
       const name = document.getElementById("new-acc-name").value.trim() || `Cuenta ${state.accounts.length + 1} - Vault`;
       const tag = document.getElementById("new-acc-tag").value.trim() || "Vault";
-      const capacity = Math.max(1, Number(document.getElementById("new-acc-cap").value || 28));
-      const newAcc = {
-        id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name, tag, capacity, note: "", items: []
-      };
+      const capacity = Math.max(1, Number(document.getElementById("new-acc-cap").value || 34));
+      const newAcc = { id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name, tag, capacity, note: "", items: [] };
       state.accounts.push(newAcc);
       state.selectedAccountId = newAcc.id;
       document.getElementById("new-acc-name").value = "";
@@ -2150,11 +2142,8 @@
       if (item.qty <= 0) fromAcc.items.splice(transferContext.itemIdx, 1);
 
       const existingTarget = toAcc.items.find(it => it.eternalId === item.eternalId && it.mutation === item.mutation && (it.floor || "Piso 1") === (item.floor || "Piso 1") && (it.note || "") === (item.note || ""));
-      if (existingTarget) {
-        existingTarget.qty += moveQty;
-      } else {
-        toAcc.items.push({ eternalId: item.eternalId, mutation: item.mutation, floor: item.floor || "Piso 1", qty: moveQty, note: item.note || "" });
-      }
+      if (existingTarget) existingTarget.qty += moveQty;
+      else toAcc.items.push({ eternalId: item.eternalId, mutation: item.mutation, floor: item.floor || "Piso 1", qty: moveQty, note: item.note || "" });
 
       saveState(true);
       renderAccountList();
@@ -2162,7 +2151,6 @@
       closeModal("modal-transfer");
     }
 
-    // Mobile-safe Clipboard & Backup
     function safeCopyText(text, successMsg) {
       const ta = document.getElementById("backup-textarea");
       ta.value = text;
@@ -2171,19 +2159,14 @@
       ta.setSelectionRange(0, text.length);
 
       let copied = false;
-      try {
-        copied = document.execCommand("copy");
-      } catch (e) {}
+      try { copied = document.execCommand("copy"); } catch (e) {}
 
-      if (copied) {
-        showToast(successMsg, "success");
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (copied) showToast(successMsg, "success");
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => showToast(successMsg, "success"))
           .catch(() => showToast("Texto listo abajo: mantenlo presionado y toca Copiar", "info"));
-      } else {
-        showToast("Texto listo abajo: mantenlo presionado y toca Copiar", "info");
-      }
+      } else showToast("Texto listo abajo: mantenlo presionado y toca Copiar", "info");
     }
 
     function openBackupModal() {
@@ -2191,17 +2174,7 @@
       document.getElementById("modal-backup").classList.remove("hidden");
     }
 
-    function selectAllBackupText() {
-      const ta = document.getElementById("backup-textarea");
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      showToast("Texto seleccionado: toca Copiar en el menú", "info");
-    }
-
-    function copyJsonBackup() {
-      safeCopyText(JSON.stringify(state), "Código JSON copiado al portapapeles");
-    }
+    function copyJsonBackup() { safeCopyText(JSON.stringify(state), "Código JSON copiado al portapapeles"); }
 
     function copyReadableReport() {
       const lines = ["=== INVENTARIO MULTI-CUENTA ETERNALS ==="];
@@ -2252,14 +2225,9 @@
     function restoreFromTextarea() {
       try {
         const raw = document.getElementById("backup-textarea").value.trim();
-        if (!raw) {
-          showToast("Pega primero un código JSON en el cuadro", "error");
-          return;
-        }
+        if (!raw) { showToast("Pega primero un código JSON en el cuadro", "error"); return; }
         const clean = sanitizeLoadedState(JSON.parse(raw));
-        if (!clean) {
-          throw new Error("Formato inválido");
-        }
+        if (!clean) throw new Error("Formato inválido");
         state = clean;
         saveState(false);
         renderAccountList();
