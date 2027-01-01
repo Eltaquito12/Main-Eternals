@@ -274,17 +274,40 @@
       background: var(--card-alt);
       border: 1px solid var(--border);
     }
+    .floor-sides-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+    @media (max-width: 360px) {
+      .floor-sides-wrapper { grid-template-columns: 1fr; }
+    }
+    .floor-side-col {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .floor-side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
     .pedestal-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-      margin-top: 0.55rem;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
     }
-    @media (min-width: 640px) {
-      .pedestal-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (min-width: 1024px) {
-      .pedestal-grid { grid-template-columns: repeat(5, 1fr); }
+    @media (min-width: 900px) {
+      .pedestal-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .pedestal-slot {
       border-radius: 0.7rem;
@@ -1302,7 +1325,7 @@
             `;
           }
 
-          const cardsHtml = slotArr.map((unit, idx0) => {
+          const renderSlotCard = (unit, idx0, sideLabel) => {
             const slotNum = idx0 + 1;
             const isSource = pedestalMoveSource && pedestalMoveSource.floor === floor && pedestalMoveSource.slotNum === slotNum;
             const isTargetHint = pedestalMoveSource && !isSource;
@@ -1310,7 +1333,7 @@
             if (unit) {
               const { item, origIdx, unitOffset } = unit;
               const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
-              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\'");
+              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\\'");
 
               return `
                 <div
@@ -1323,19 +1346,19 @@
                   class="pedestal-slot pedestal-occupied ${isSource ? 'pedestal-moving-source' : ''} ${isTargetHint ? 'pedestal-drop-target' : ''}"
                   title="Toca para editar o usa ⇄ para mover de pedestal">
                   <div class="row-between">
-                    <span style="font-size:0.66rem;font-weight:800;color:var(--amber);">P${slotNum} · #${et.id}</span>
+                    <span style="font-size:0.65rem;font-weight:800;color:var(--amber);">${sideLabel} · #${et.id}</span>
                     <button
                       type="button"
                       onclick="event.stopPropagation(); startPedestalMove('${floor}', ${slotNum}, ${origIdx}, ${unitOffset}, '${safeLabel}')"
-                      style="font-size:0.66rem;font-weight:800;padding:0.12rem 0.42rem;border-radius:0.4rem;background:rgba(34,211,238,0.22);color:#67e8f9;border:1px solid rgba(34,211,238,0.4);"
+                      style="font-size:0.65rem;font-weight:800;padding:0.1rem 0.38rem;border-radius:0.4rem;background:rgba(34,211,238,0.22);color:#67e8f9;border:1px solid rgba(34,211,238,0.4);"
                       title="Cambiar de pedestal">⇄</button>
                   </div>
-                  <div style="font-size:0.78rem;font-weight:800;color:#fff;margin:0.2rem 0;line-height:1.2;">${et.name}</div>
-                  <div class="row-between" style="font-size:0.65rem;">
-                    <span style="padding:0.08rem 0.38rem;border-radius:999px;background:rgba(168,85,247,0.28);color:#e9d5ff;">${item.mutation}</span>
+                  <div style="font-size:0.76rem;font-weight:800;color:#fff;margin:0.18rem 0;line-height:1.2;">${et.name}</div>
+                  <div class="row-between" style="font-size:0.64rem;">
+                    <span style="padding:0.06rem 0.35rem;border-radius:999px;background:rgba(168,85,247,0.28);color:#e9d5ff;">${item.mutation}</span>
                     <span style="color:#6ee7b7;font-weight:700;">$${et.income}M/s</span>
                   </div>
-                  ${item.note ? `<div style="font-size:0.63rem;color:var(--muted);margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${item.note}</div>` : ''}
+                  ${item.note ? `<div style="font-size:0.62rem;color:var(--muted);margin-top:0.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${item.note}</div>` : ''}
                 </div>
               `;
             } else {
@@ -1346,21 +1369,51 @@
                   ondrop="handlePedestalDrop(event, '${floor}', ${slotNum})"
                   onclick="handleEmptyPedestalClick('${floor}', ${slotNum})"
                   class="pedestal-slot pedestal-empty ${isTargetHint ? 'pedestal-drop-target' : ''}">
-                  <span style="font-size:0.66rem;font-weight:700;opacity:0.75;">Pedestal ${slotNum}</span>
-                  <span style="font-size:0.95rem;font-weight:800;">${pedestalMoveSource ? '📥 Mover aquí' : '+'}</span>
-                  <span style="font-size:0.65rem;font-weight:700;">${pedestalMoveSource ? 'Toca para colocar' : 'Libre'}</span>
+                  <span style="font-size:0.64rem;font-weight:700;opacity:0.78;">${sideLabel}</span>
+                  <span style="font-size:0.9rem;font-weight:800;">${pedestalMoveSource ? '📥 Mover aquí' : '+'}</span>
+                  <span style="font-size:0.63rem;font-weight:700;">${pedestalMoveSource ? 'Colocar' : 'Libre'}</span>
                 </div>
               `;
             }
-          });
+          };
+
+          // Distribución por lado:
+          // Piso 2: Izquierda 3 slots, Derecha 5 slots (total 8)
+          // Piso 1 y Piso 3: Izquierda 5 slots, Derecha 5 slots (total 10)
+          const leftMax = floor === "Piso 2" ? 3 : 5;
+          const leftCount = Math.min(leftMax, slotArr.length);
+          const leftIndices = [];
+          const rightIndices = [];
+          for (let i = 0; i < slotArr.length; i++) {
+            if (i < leftCount) leftIndices.push(i);
+            else rightIndices.push(i);
+          }
+
+          const leftCardsHtml = leftIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Izq #${pos + 1}`)).join("");
+          const rightCardsHtml = rightIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Der #${pos + 1}`)).join("");
 
           return `
             <div class="pedestal-floor-block">
               <div class="row-between">
                 <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
-                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${targetCap} slots ocupados</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${targetCap} slots (${leftIndices.length} izq · ${rightIndices.length} der)</span>
               </div>
-              <div class="pedestal-grid">${cardsHtml.join("")}</div>
+              <div class="floor-sides-wrapper">
+                <div class="floor-side-col">
+                  <div class="floor-side-header">
+                    <span style="color:#a5b4fc;">⬅️ Izquierda</span>
+                    <span style="color:var(--muted);">${leftIndices.filter(i => slotArr[i]).length}/${leftIndices.length}</span>
+                  </div>
+                  <div class="pedestal-grid">${leftCardsHtml || '<div style="font-size:0.72rem;color:var(--muted);text-align:center;padding:0.5rem;">0 slots</div>'}</div>
+                </div>
+                <div class="floor-side-col">
+                  <div class="floor-side-header">
+                    <span style="color:#6ee7b7;">Derecha ➡️</span>
+                    <span style="color:var(--muted);">${rightIndices.filter(i => slotArr[i]).length}/${rightIndices.length}</span>
+                  </div>
+                  <div class="pedestal-grid">${rightCardsHtml || '<div style="font-size:0.72rem;color:var(--muted);text-align:center;padding:0.5rem;">0 slots</div>'}</div>
+                </div>
+              </div>
             </div>
           `;
         }).join("");
