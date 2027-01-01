@@ -747,9 +747,13 @@
         Toca <strong>Copiar Código JSON</strong> (o <strong>Copiar Reporte</strong>) y pégalo en tus Notas / WhatsApp / Drive. Para restaurar, pega el código abajo y pulsa <strong>Restaurar</strong>.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <button type="button" onclick="downloadJsonFile()" class="btn btn-cyan">⬇️ Descargar .JSON</button>
+        <label class="btn btn-slate" style="cursor:pointer;">
+          ⬆️ Cargar .JSON
+          <input type="file" accept=".json,application/json,text/plain" onchange="importJsonFile(event)" style="display:none;" />
+        </label>
         <button type="button" onclick="copyReadableReport()" class="btn btn-emerald">📋 Copiar Reporte</button>
         <button type="button" onclick="copyJsonBackup()" class="btn btn-indigo-solid">🔑 Copiar Código JSON</button>
-        <button type="button" onclick="selectAllBackupText()" class="btn btn-slate">Seleccionar Texto</button>
       </div>
       <textarea id="backup-textarea" rows="7" placeholder="Aquí aparece tu respaldo JSON o pega aquí uno anterior para restaurar..."></textarea>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;">
@@ -760,6 +764,13 @@
   </div>
 
   <script>
+    window.onerror = function(msg, url, line) {
+      const box = document.getElementById("storage-warning-box");
+      if (box) {
+        box.classList.remove("hidden");
+        box.innerHTML = "⚠️ Error interno detectado (línea " + line + "): " + msg;
+      }
+    };
     const ETERNALS_DATA = [
       { id: 229, name: "Jackodusa", income: 51 },
       { id: 230, name: "La Easter Eggolah", income: 52 },
@@ -851,6 +862,7 @@
     const FLOOR_ORDER = { "Piso 1": 1, "Piso 2": 2, "Piso 3": 3, "Sótano": 4 };
 
     const STORAGE_KEY = "stb_eternals_vault_v3";
+    const LEGACY_STORAGE_KEYS = ["stb_eternals_vault_v3", "stb_eternals_vault_v2", "stb_eternals_vault_v1", "eternals_vault_state"];
     let storageAvailable = true;
     let state = { accounts: [], selectedAccountId: null };
     let transferContext = null;
@@ -909,22 +921,46 @@
       saveState(false);
     }
 
+    function sanitizeLoadedState(parsed) {
+      if (!parsed || !Array.isArray(parsed.accounts) || parsed.accounts.length === 0) return null;
+      parsed.accounts = parsed.accounts.map((acc, idx) => ({
+        id: acc.id || ("acc_" + (idx + 1) + "_" + Date.now()),
+        name: acc.name || ("Cuenta " + String(idx + 1).padStart(2, "0")),
+        tag: acc.tag || "Vault",
+        capacity: Math.max(1, Number(acc.capacity || 25)),
+        note: acc.note || "",
+        items: Array.isArray(acc.items) ? acc.items.map(it => ({
+          eternalId: Number(it.eternalId || 229),
+          mutation: it.mutation || "Default",
+          floor: it.floor || "Piso 1",
+          qty: Math.max(1, Number(it.qty || 1)),
+          note: it.note || ""
+        })) : []
+      }));
+      if (!parsed.accounts.find(a => a.id === parsed.selectedAccountId)) {
+        parsed.selectedAccountId = parsed.accounts[0].id;
+      }
+      return parsed;
+    }
+
     function loadState() {
       checkStorageSupport();
       if (storageAvailable) {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("stb_eternals_vault_v2");
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
-              state = parsed;
-              if (!state.accounts.find(a => a.id === state.selectedAccountId)) {
-                state.selectedAccountId = state.accounts[0].id;
+        for (const key of LEGACY_STORAGE_KEYS) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            if (raw) {
+              const clean = sanitizeLoadedState(JSON.parse(raw));
+              if (clean) {
+                state = clean;
+                if (key !== STORAGE_KEY) {
+                  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }
+                return;
               }
-              return;
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
+        }
       }
       initDefaultState();
     }
@@ -1446,8 +1482,7 @@
       });
       if (lines.length === 1) lines.push("(Aún no tienes Brainrots registrados)");
       openBackupModal();
-      safeCopyText(lines.join("
-"), "Lista global copiada al portapapeles");
+      safeCopyText(lines.join("\n"), "Lista global copiada al portapapeles");
     }
 
     function renderCatalog() {
@@ -1804,6 +1839,35 @@
       safeCopyText(lines.join("\n"), "Reporte por cuenta copiado al portapapeles");
     }
 
+    function downloadJsonFile() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "vault_eternals_respaldo.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Archivo .JSON descargado", "success");
+      } catch (e) {
+        showToast("No se pudo descargar; usa Copiar Código JSON", "error");
+      }
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        document.getElementById("backup-textarea").value = String(ev.target.result || "");
+        restoreFromTextarea();
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
     function restoreFromTextarea() {
       try {
         const raw = document.getElementById("backup-textarea").value.trim();
@@ -1811,14 +1875,11 @@
           showToast("Pega primero un código JSON en el cuadro", "error");
           return;
         }
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
+        const clean = sanitizeLoadedState(JSON.parse(raw));
+        if (!clean) {
           throw new Error("Formato inválido");
         }
-        state = parsed;
-        if (!state.accounts.find(a => a.id === state.selectedAccountId)) {
-          state.selectedAccountId = state.accounts[0].id;
-        }
+        state = clean;
         saveState(false);
         renderAccountList();
         renderSelectedAccount();
