@@ -1305,7 +1305,7 @@
                <button type="button" onclick="cancelPedestalMove()" class="btn btn-rose" style="padding:0.3rem 0.65rem;font-size:0.75rem;">Cancelar</button>
              </div>`
           : `<div style="margin-top:0.65rem;font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
-               <span>💡 Toca <strong>⇄</strong> en un pedestal (o arrástralo en PC) para cambiarlo de lugar o de piso.</span>
+               <span>💡 Se llena primero <strong>Derecha →</strong> y luego <strong>← Izquierda</strong>. Toca <strong>⇄</strong> para mover pedestales.</span>
                <span>Distribución actual: P1 (${floorDist["Piso 1"]}) · P2 (${floorDist["Piso 2"]}) · P3 (${floorDist["Piso 3"]})</span>
              </div>`;
 
@@ -1377,16 +1377,14 @@
             }
           };
 
-          // Distribución por lado:
-          // Piso 2: Izquierda 3 slots, Derecha 5 slots (total 8)
-          // Piso 1 y Piso 3: Izquierda 5 slots, Derecha 5 slots (total 10)
-          const leftMax = floor === "Piso 2" ? 3 : 5;
-          const leftCount = Math.min(leftMax, slotArr.length);
-          const leftIndices = [];
+          // Orden de llenado: primero Derecha (5 slots en todos los pisos) y luego Izquierda (5 en P1/P3, 3 en P2)
+          const rightMax = 5;
+          const rightCount = Math.min(rightMax, slotArr.length);
           const rightIndices = [];
+          const leftIndices = [];
           for (let i = 0; i < slotArr.length; i++) {
-            if (i < leftCount) leftIndices.push(i);
-            else rightIndices.push(i);
+            if (i < rightCount) rightIndices.push(i);
+            else leftIndices.push(i);
           }
 
           const leftCardsHtml = leftIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Izq #${pos + 1}`)).join("");
