@@ -914,49 +914,41 @@
     function getBaseFloorLayout(capacity) {
       const cap = Math.max(0, Number(capacity || 0));
 
-      // Regla de 34 slots (máximo base):
-      // Piso 1: 5 izq, 3 der (8) | Piso 2: 3 izq, 5 der (8) | Piso 3: 5 izq, 5 der (10) | Sótano: 5 izq, 3 der (8)
-      if (cap >= 34) {
-        const extraBasement = cap - 34;
+      // Distribución estándar de 28 slots:
+      // Piso 1: 5 derecha / 5 izquierda (10)
+      // Piso 2: 5 derecha / 3 izquierda (8)
+      // Piso 3: 5 derecha / 5 izquierda (10)
+      // Si la capacidad es 34 (28 + 6), el Sótano tiene 3 derecha / 3 izquierda (6 slots)
+      if (cap >= 28) {
+        const basementTotal = cap - 28;
+        const basementRight = Math.min(3, basementTotal);
+        const basementLeft = Math.max(0, basementTotal - basementRight);
         return {
-          "Piso 1": { left: 5, right: 3, total: 8 },
-          "Piso 2": { left: 3, right: 5, total: 8 },
-          "Piso 3": { left: 5, right: 5, total: 10 },
-          "Sótano": { left: 5, right: 3 + extraBasement, total: 8 + extraBasement }
+          "Piso 1": { right: 5, left: 5, total: 10 },
+          "Piso 2": { right: 5, left: 3, total: 8 },
+          "Piso 3": { right: 5, left: 5, total: 10 },
+          "Sótano": { right: basementRight, left: basementLeft, total: basementTotal }
         };
       }
 
-      // Reduciendo desde 34: primero se reduce el Sótano hasta 0 (en 26 slots)
-      if (cap >= 26) {
-        const basementTotal = cap - 26;
-        const basementLeft = Math.min(5, basementTotal);
-        const basementRight = Math.max(0, basementTotal - 5);
-        return {
-          "Piso 1": { left: 5, right: 3, total: 8 },
-          "Piso 2": { left: 3, right: 5, total: 8 },
-          "Piso 3": { left: 5, right: 5, total: 10 },
-          "Sótano": { left: basementLeft, right: basementRight, total: basementTotal }
-        };
-      }
-
-      // Por debajo de 26: se empieza a bajar desde arriba (Piso 3 -> Piso 2 -> Piso 1)
+      // Por debajo de 28: llena de derecha a izquierda por piso (Piso 1 -> Piso 2 -> Piso 3)
       const p1Total = Math.min(10, cap);
-      const p1Left = Math.min(5, p1Total);
-      const p1Right = Math.max(0, p1Total - 5);
+      const p1Right = Math.min(5, p1Total);
+      const p1Left = Math.max(0, p1Total - 5);
 
       const p2Total = Math.min(8, Math.max(0, cap - 10));
-      const p2Left = Math.min(3, p2Total);
-      const p2Right = Math.max(0, p2Total - 3);
+      const p2Right = Math.min(5, p2Total);
+      const p2Left = Math.max(0, p2Total - 5);
 
       const p3Total = Math.min(10, Math.max(0, cap - 18));
-      const p3Left = Math.min(5, p3Total);
-      const p3Right = Math.max(0, p3Total - 5);
+      const p3Right = Math.min(5, p3Total);
+      const p3Left = Math.max(0, p3Total - 5);
 
       return {
-        "Piso 1": { left: p1Left, right: p1Right, total: p1Total },
-        "Piso 2": { left: p2Left, right: p2Right, total: p2Total },
-        "Piso 3": { left: p3Left, right: p3Right, total: p3Total },
-        "Sótano": { left: 0, right: 0, total: 0 }
+        "Piso 1": { right: p1Right, left: p1Left, total: p1Total },
+        "Piso 2": { right: p2Right, left: p2Left, total: p2Total },
+        "Piso 3": { right: p3Right, left: p3Left, total: p3Total },
+        "Sótano": { right: 0, left: 0, total: 0 }
       };
     }
 
@@ -1347,7 +1339,7 @@
                <button type="button" onclick="cancelPedestalMove()" class="btn btn-rose" style="padding:0.3rem 0.65rem;font-size:0.75rem;">Cancelar</button>
              </div>`
           : `<div style="margin-top:0.65rem;font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
-               <span>💡 Toca <strong>⇄</strong> en un pedestal (o arrástralo en PC) para cambiarlo de lugar o de piso.</span>
+               <span>💡 Llenado de derecha a izquierda (Der → Izq). Toca <strong>⇄</strong> para mover de pedestal o de piso.</span>
                <span>Base (${acc.capacity}): P1 (${floorDist["Piso 1"]}) · P2 (${floorDist["Piso 2"]}) · P3 (${floorDist["Piso 3"]}) · Sótano (${floorDist["Sótano"]})</span>
              </div>`;
 
@@ -1375,7 +1367,7 @@
             if (unit) {
               const { item, origIdx, unitOffset } = unit;
               const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
-              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\\'");
+              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\'");
 
               return `
                 <div
@@ -1419,23 +1411,48 @@
             }
           };
 
-          const flLayout = floorLayout[floor] || { left: 5, right: 5 };
-          const leftCount = Math.min(flLayout.left, slotArr.length);
-          const leftIndices = [];
+          // Llenado estrictamente de derecha a izquierda:
+          // Los primeros flLayout.right slots van a Derecha (Der #1 .. Der #N)
+          // Los siguientes flLayout.left slots van a Izquierda (Izq #1 .. Izq #N)
+          // Si hay registros extra asignados a este piso por encima de su capacidad, aparecen abajo como excedente
+          const flLayout = floorLayout[floor] || { right: 5, left: 5 };
+          const rightCap = Math.min(flLayout.right, slotArr.length);
+          const leftCap = Math.min(flLayout.left, Math.max(0, slotArr.length - rightCap));
           const rightIndices = [];
+          const leftIndices = [];
+          const extraIndices = [];
+
           for (let i = 0; i < slotArr.length; i++) {
-            if (i < leftCount) leftIndices.push(i);
-            else rightIndices.push(i);
+            if (i < rightCap) {
+              rightIndices.push(i);
+            } else if (i < rightCap + leftCap) {
+              leftIndices.push(i);
+            } else {
+              extraIndices.push(i);
+            }
           }
 
-          const leftCardsHtml = leftIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Izq #${pos + 1}`)).join("");
           const rightCardsHtml = rightIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Der #${pos + 1}`)).join("");
+          const leftCardsHtml = leftIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Izq #${pos + 1}`)).join("");
+          const extraHtml = extraIndices.length > 0
+            ? `
+              <div class="floor-side-col" style="margin-top:0.6rem;border-color:rgba(245,158,11,0.45);">
+                <div class="floor-side-header">
+                  <span style="color:var(--amber);">⚠️ Excedente en ${floor} (muévelos con ⇄ a Piso 2 / Piso 3 / Sótano)</span>
+                  <span style="color:var(--amber);">${extraIndices.filter(i => slotArr[i]).length} extra</span>
+                </div>
+                <div class="pedestal-grid">
+                  ${extraIndices.map((idx0, pos) => renderSlotCard(slotArr[idx0], idx0, `Extra #${pos + 1}`)).join("")}
+                </div>
+              </div>
+            `
+            : "";
 
           return `
             <div class="pedestal-floor-block">
               <div class="row-between">
                 <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
-                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${targetCap} slots (${leftIndices.length} izq · ${rightIndices.length} der)</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${targetCap} slots (${rightIndices.length} der · ${leftIndices.length} izq)</span>
               </div>
               <div class="floor-sides-wrapper">
                 <div class="floor-side-col">
@@ -1453,6 +1470,7 @@
                   <div class="pedestal-grid">${rightCardsHtml || '<div style="font-size:0.72rem;color:var(--muted);text-align:center;padding:0.5rem;">0 slots</div>'}</div>
                 </div>
               </div>
+              ${extraHtml}
             </div>
           `;
         }).join("");
@@ -1870,7 +1888,8 @@
       });
       if (lines.length === 1) lines.push("(Aún no tienes Brainrots registrados)");
       openBackupModal();
-      safeCopyText(lines.join("\n"), "Lista global copiada al portapapeles");
+      safeCopyText(lines.join("
+"), "Lista global copiada al portapapeles");
     }
 
     function renderCatalog() {
@@ -2095,9 +2114,13 @@
       if (!acc || !acc.items[editItemContext.itemIdx]) return;
 
       const item = acc.items[editItemContext.itemIdx];
+      const newFloor = document.getElementById("edit-item-floor").value || "Piso 1";
+      if ((item.floor || "Piso 1") !== newFloor) {
+        item.slot = null;
+      }
       item.eternalId = Number(document.getElementById("edit-item-eternal").value) || item.eternalId;
       item.mutation = document.getElementById("edit-item-mutation").value || "Default";
-      item.floor = document.getElementById("edit-item-floor").value || "Piso 1";
+      item.floor = newFloor;
       item.qty = Math.max(1, Number(document.getElementById("edit-item-qty").value || 1));
       item.note = document.getElementById("edit-item-note").value.trim();
 
