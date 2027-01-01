@@ -313,6 +313,33 @@
       border-color: var(--emerald);
       color: #6ee7b7;
     }
+    .pedestal-moving-source {
+      outline: 2px solid var(--amber);
+      background: rgba(245, 158, 11, 0.24) !important;
+      transform: scale(1.02);
+    }
+    .pedestal-drop-target {
+      border-color: var(--cyan) !important;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45);
+    }
+    .pedestal-drag-over {
+      outline: 2px dashed var(--emerald);
+      background: rgba(16, 185, 129, 0.22) !important;
+    }
+    .arrange-banner {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: #fde68a;
+    }
 
     /* Inventory Items */
     .inv-item {
@@ -867,6 +894,7 @@
     let state = { accounts: [], selectedAccountId: null };
     let transferContext = null;
     let editItemContext = null;
+    let pedestalMoveSource = null; // { floor, slotNum, origIdx, unitOffset }
 
     function showToast(msg, type = "info") {
       const container = document.getElementById("toast-container");
@@ -934,7 +962,8 @@
           mutation: it.mutation || "Default",
           floor: it.floor || "Piso 1",
           qty: Math.max(1, Number(it.qty || 1)),
-          note: it.note || ""
+          note: it.note || "",
+          slot: it.slot ? Math.max(1, Number(it.slot)) : null
         })) : []
       }));
       if (!parsed.accounts.find(a => a.id === parsed.selectedAccountId)) {
@@ -1084,17 +1113,21 @@
 
     function selectAccount(id) {
       state.selectedAccountId = id;
+      pedestalMoveSource = null;
+      pendingPedestalSlot = null;
       saveState(false);
       renderAccountList();
       renderSelectedAccount();
     }
 
-    function prefillFloorAndScroll(floor) {
+    let pendingPedestalSlot = null;
+    function prefillFloorAndScroll(floor, slotNum = null) {
       document.getElementById("floor-select").value = floor;
+      pendingPedestalSlot = slotNum ? { floor, slotNum } : null;
       const panel = document.getElementById("quick-add-panel");
       panel.scrollIntoView({ behavior: "smooth", block: "center" });
       document.getElementById("eternal-filter-input").focus();
-      showToast(`Listo para agregar en ${floor}`, "info");
+      showToast(slotNum ? `Listo para agregar en ${floor} · Pedestal ${slotNum}` : `Listo para agregar en ${floor}`, "info");
     }
 
     function cloneItem(idx) {
@@ -1167,51 +1200,136 @@
         const floorsToRender = floorFilter === "all" ? FLOORS : [floorFilter];
         const slotsPerFloor = Math.max(4, Math.ceil(acc.capacity / 4));
 
-        invContainer.innerHTML = floorsToRender.map(floor => {
+        // Build per-floor slot maps (1-based slot numbers)
+        const floorSlotMaps = {};
+        let assignedAnySlot = false;
+
+        FLOORS.forEach(fl => {
           const floorRecords = acc.items
             .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
-            .filter(entry => entry.floor === floor)
-            .sort((a, b) => a.item.eternalId - b.item.eternalId);
+            .filter(entry => entry.floor === fl);
 
-          const expandedSlots = [];
+          // Expand each record into individual pedestal units
+          const units = [];
           floorRecords.forEach(rec => {
             const count = Math.max(1, Number(rec.item.qty || 1));
             for (let k = 0; k < count; k++) {
-              expandedSlots.push(rec);
+              units.push({
+                item: rec.item,
+                origIdx: rec.origIdx,
+                unitOffset: k,
+                preferredSlot: (k === 0 && rec.item.slot) ? Number(rec.item.slot) : null
+              });
             }
           });
 
-          const totalCards = Math.max(slotsPerFloor, expandedSlots.length);
-          const cardsHtml = [];
-          for (let s = 0; s < totalCards; s++) {
-            if (s < expandedSlots.length) {
-              const { item, origIdx } = expandedSlots[s];
+          const maxSlotNeeded = Math.max(
+            slotsPerFloor,
+            units.length,
+            ...units.map(u => u.preferredSlot || 0)
+          );
+          const slotArr = new Array(maxSlotNeeded).fill(null);
+
+          // 1. Place units with explicit slot first
+          const unplaced = [];
+          units.forEach(u => {
+            if (u.preferredSlot && u.preferredSlot >= 1 && u.preferredSlot <= slotArr.length && !slotArr[u.preferredSlot - 1]) {
+              slotArr[u.preferredSlot - 1] = u;
+            } else {
+              unplaced.push(u);
+            }
+          });
+
+          // 2. Place remaining units into first free pedestals
+          let cursor = 0;
+          unplaced.forEach(u => {
+            while (cursor < slotArr.length && slotArr[cursor] !== null) cursor++;
+            if (cursor >= slotArr.length) slotArr.push(null);
+            slotArr[cursor] = u;
+            if (u.unitOffset === 0 && !u.item.slot) {
+              u.item.slot = cursor + 1;
+              assignedAnySlot = true;
+            }
+            cursor++;
+          });
+
+          floorSlotMaps[fl] = slotArr;
+        });
+
+        if (assignedAnySlot) {
+          saveState(false);
+        }
+
+        const bannerHtml = pedestalMoveSource
+          ? `<div class="arrange-banner">
+               <span>⇄ Seleccionado: <strong>${pedestalMoveSource.label}</strong> (${pedestalMoveSource.floor} · Pedestal #${pedestalMoveSource.slotNum}). Toca otro pedestal para cambiarlo de lugar.</span>
+               <button type="button" onclick="cancelPedestalMove()" class="btn btn-rose" style="padding:0.3rem 0.65rem;font-size:0.75rem;">Cancelar</button>
+             </div>`
+          : `<div style="margin-top:0.65rem;font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
+               <span>💡 Toca <strong>⇄</strong> en un pedestal (o arrástralo en PC) para cambiarlo de lugar o de piso.</span>
+             </div>`;
+
+        invContainer.innerHTML = bannerHtml + floorsToRender.map(floor => {
+          const slotArr = floorSlotMaps[floor] || [];
+          const occupiedCount = slotArr.filter(Boolean).length;
+
+          const cardsHtml = slotArr.map((unit, idx0) => {
+            const slotNum = idx0 + 1;
+            const isSource = pedestalMoveSource && pedestalMoveSource.floor === floor && pedestalMoveSource.slotNum === slotNum;
+            const isTargetHint = pedestalMoveSource && !isSource;
+
+            if (unit) {
+              const { item, origIdx, unitOffset } = unit;
               const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
-              cardsHtml.push(`
-                <div onclick="openEditItemModal(${origIdx})" class="pedestal-slot pedestal-occupied" title="Toca para editar">
+              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\'");
+
+              return `
+                <div
+                  draggable="true"
+                  ondragstart="handlePedestalDragStart(event, '${floor}', ${slotNum}, ${origIdx}, ${unitOffset}, '${safeLabel}')"
+                  ondragover="handlePedestalDragOver(event)"
+                  ondragleave="handlePedestalDragLeave(event)"
+                  ondrop="handlePedestalDrop(event, '${floor}', ${slotNum})"
+                  onclick="handlePedestalClick('${floor}', ${slotNum}, ${origIdx}, ${unitOffset}, '${safeLabel}')"
+                  class="pedestal-slot pedestal-occupied ${isSource ? 'pedestal-moving-source' : ''} ${isTargetHint ? 'pedestal-drop-target' : ''}"
+                  title="Toca para editar o usa ⇄ para mover de pedestal">
                   <div class="row-between">
-                    <span style="font-size:0.68rem;font-weight:800;color:var(--amber);">#${et.id}</span>
-                    <span style="font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:999px;background:rgba(168,85,247,0.28);color:#e9d5ff;">${item.mutation}</span>
+                    <span style="font-size:0.66rem;font-weight:800;color:var(--amber);">P${slotNum} · #${et.id}</span>
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); startPedestalMove('${floor}', ${slotNum}, ${origIdx}, ${unitOffset}, '${safeLabel}')"
+                      style="font-size:0.66rem;font-weight:800;padding:0.12rem 0.42rem;border-radius:0.4rem;background:rgba(34,211,238,0.22);color:#67e8f9;border:1px solid rgba(34,211,238,0.4);"
+                      title="Cambiar de pedestal">⇄</button>
                   </div>
                   <div style="font-size:0.78rem;font-weight:800;color:#fff;margin:0.2rem 0;line-height:1.2;">${et.name}</div>
-                  <div style="font-size:0.67rem;color:#6ee7b7;">$${et.income}M/s${item.note ? ' · ' + item.note : ''}</div>
+                  <div class="row-between" style="font-size:0.65rem;">
+                    <span style="padding:0.08rem 0.38rem;border-radius:999px;background:rgba(168,85,247,0.28);color:#e9d5ff;">${item.mutation}</span>
+                    <span style="color:#6ee7b7;font-weight:700;">$${et.income}M/s</span>
+                  </div>
+                  ${item.note ? `<div style="font-size:0.63rem;color:var(--muted);margin-top:0.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${item.note}</div>` : ''}
                 </div>
-              `);
+              `;
             } else {
-              cardsHtml.push(`
-                <div onclick="prefillFloorAndScroll('${floor}')" class="pedestal-slot pedestal-empty">
-                  <span style="font-size:1rem;font-weight:800;">+</span>
-                  <span style="font-size:0.68rem;font-weight:700;">Pedestal libre</span>
+              return `
+                <div
+                  ondragover="handlePedestalDragOver(event)"
+                  ondragleave="handlePedestalDragLeave(event)"
+                  ondrop="handlePedestalDrop(event, '${floor}', ${slotNum})"
+                  onclick="handleEmptyPedestalClick('${floor}', ${slotNum})"
+                  class="pedestal-slot pedestal-empty ${isTargetHint ? 'pedestal-drop-target' : ''}">
+                  <span style="font-size:0.66rem;font-weight:700;opacity:0.75;">Pedestal ${slotNum}</span>
+                  <span style="font-size:0.95rem;font-weight:800;">${pedestalMoveSource ? '📥 Mover aquí' : '+'}</span>
+                  <span style="font-size:0.65rem;font-weight:700;">${pedestalMoveSource ? 'Toca para colocar' : 'Libre'}</span>
                 </div>
-              `);
+              `;
             }
-          }
+          });
 
           return `
             <div class="pedestal-floor-block">
               <div class="row-between">
                 <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
-                <span style="font-size:0.73rem;color:var(--muted);">${expandedSlots.length} ocupados</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${slotArr.length} ocupados</span>
               </div>
               <div class="pedestal-grid">${cardsHtml.join("")}</div>
             </div>
@@ -1287,6 +1405,180 @@
       }).join("");
     }
 
+    // PEDESTAL ARRANGEMENT (SWAP & MOVE BETWEEN PEDESTALS / FLOORS)
+    function startPedestalMove(floor, slotNum, origIdx, unitOffset, label) {
+      if (pedestalMoveSource && pedestalMoveSource.floor === floor && pedestalMoveSource.slotNum === slotNum) {
+        cancelPedestalMove();
+        return;
+      }
+      pedestalMoveSource = { floor, slotNum, origIdx, unitOffset, label };
+      renderSelectedAccount();
+      showToast(`Toca el pedestal destino para ${label}`, "info");
+    }
+
+    function cancelPedestalMove() {
+      pedestalMoveSource = null;
+      renderSelectedAccount();
+    }
+
+    function handlePedestalClick(floor, slotNum, origIdx, unitOffset, label) {
+      if (pedestalMoveSource) {
+        if (pedestalMoveSource.floor === floor && pedestalMoveSource.slotNum === slotNum) {
+          cancelPedestalMove();
+        } else {
+          executePedestalMove(pedestalMoveSource, { floor, slotNum });
+        }
+        return;
+      }
+      openEditItemModal(origIdx);
+    }
+
+    function handleEmptyPedestalClick(floor, slotNum) {
+      if (pedestalMoveSource) {
+        executePedestalMove(pedestalMoveSource, { floor, slotNum });
+        return;
+      }
+      prefillFloorAndScroll(floor, slotNum);
+    }
+
+    function handlePedestalDragStart(ev, floor, slotNum, origIdx, unitOffset, label) {
+      pedestalMoveSource = { floor, slotNum, origIdx, unitOffset, label };
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", JSON.stringify(pedestalMoveSource));
+      }
+    }
+
+    function handlePedestalDragOver(ev) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.add("pedestal-drag-over");
+    }
+
+    function handlePedestalDragLeave(ev) {
+      if (ev.currentTarget) ev.currentTarget.classList.remove("pedestal-drag-over");
+    }
+
+    function handlePedestalDrop(ev, targetFloor, targetSlotNum) {
+      ev.preventDefault();
+      if (ev.currentTarget) ev.currentTarget.classList.remove("pedestal-drag-over");
+      let src = pedestalMoveSource;
+      try {
+        const raw = ev.dataTransfer && ev.dataTransfer.getData("text/plain");
+        if (raw) src = JSON.parse(raw);
+      } catch (e) {}
+      if (!src) return;
+      executePedestalMove(src, { floor: targetFloor, slotNum: targetSlotNum });
+    }
+
+    function splitSingleUnitFromRecord(acc, origIdx) {
+      const rec = acc.items[origIdx];
+      if (!rec) return null;
+      if (Number(rec.qty || 1) <= 1) {
+        rec.qty = 1;
+        return rec;
+      }
+      // Split 1 unit out of a stacked record so it can sit on its own pedestal
+      rec.qty = Number(rec.qty) - 1;
+      const single = {
+        eternalId: rec.eternalId,
+        mutation: rec.mutation || "Default",
+        floor: rec.floor || "Piso 1",
+        qty: 1,
+        note: rec.note || "",
+        slot: null
+      };
+      acc.items.push(single);
+      return single;
+    }
+
+    function findRecordAtPedestal(acc, floor, slotNum) {
+      const slotsPerFloor = Math.max(4, Math.ceil(acc.capacity / 4));
+      const floorRecords = acc.items
+        .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
+        .filter(entry => entry.floor === floor);
+
+      const units = [];
+      floorRecords.forEach(rec => {
+        const count = Math.max(1, Number(rec.item.qty || 1));
+        for (let k = 0; k < count; k++) {
+          units.push({
+            item: rec.item,
+            origIdx: rec.origIdx,
+            unitOffset: k,
+            preferredSlot: (k === 0 && rec.item.slot) ? Number(rec.item.slot) : null
+          });
+        }
+      });
+
+      const maxSlotNeeded = Math.max(slotsPerFloor, units.length, ...units.map(u => u.preferredSlot || 0));
+      const slotArr = new Array(maxSlotNeeded).fill(null);
+      const unplaced = [];
+      units.forEach(u => {
+        if (u.preferredSlot && u.preferredSlot >= 1 && u.preferredSlot <= slotArr.length && !slotArr[u.preferredSlot - 1]) {
+          slotArr[u.preferredSlot - 1] = u;
+        } else {
+          unplaced.push(u);
+        }
+      });
+      let cursor = 0;
+      unplaced.forEach(u => {
+        while (cursor < slotArr.length && slotArr[cursor] !== null) cursor++;
+        if (cursor >= slotArr.length) slotArr.push(null);
+        slotArr[cursor] = u;
+        cursor++;
+      });
+
+      return slotArr[slotNum - 1] || null;
+    }
+
+    function executePedestalMove(src, dst) {
+      const acc = state.accounts.find(a => a.id === state.selectedAccountId);
+      if (!acc) return;
+      if (src.floor === dst.floor && src.slotNum === dst.slotNum) {
+        pedestalMoveSource = null;
+        renderSelectedAccount();
+        return;
+      }
+
+      const sourceUnit = findRecordAtPedestal(acc, src.floor, src.slotNum);
+      if (!sourceUnit) {
+        pedestalMoveSource = null;
+        renderSelectedAccount();
+        return;
+      }
+      const targetUnit = findRecordAtPedestal(acc, dst.floor, dst.slotNum);
+
+      // Extract single-unit objects so swaps/moves affect 1 pedestal cleanly
+      const srcSingle = splitSingleUnitFromRecord(acc, sourceUnit.origIdx);
+      let dstSingle = null;
+      if (targetUnit) {
+        const dstIdx = acc.items.indexOf(targetUnit.item);
+        if (dstIdx !== -1) {
+          dstSingle = splitSingleUnitFromRecord(acc, dstIdx);
+        }
+      }
+
+      if (srcSingle) {
+        srcSingle.floor = dst.floor;
+        srcSingle.slot = dst.slotNum;
+      }
+      if (dstSingle) {
+        dstSingle.floor = src.floor;
+        dstSingle.slot = src.slotNum;
+      }
+
+      pedestalMoveSource = null;
+      saveState(true);
+      renderAccountList();
+      renderSelectedAccount();
+      showToast(
+        dstSingle
+          ? `Intercambiados entre ${src.floor} P${src.slotNum} y ${dst.floor} P${dst.slotNum}`
+          : `Movido a ${dst.floor} · Pedestal ${dst.slotNum}`,
+        "success"
+      );
+    }
+
     function addItemToSelectedAccount() {
       const acc = state.accounts.find(a => a.id === state.selectedAccountId);
       if (!acc) return;
@@ -1301,11 +1593,17 @@
       const qty = Math.max(1, Number(document.getElementById("qty-input").value || 1));
       const note = document.getElementById("note-input").value.trim();
 
-      const existing = acc.items.find(it => it.eternalId === eternalId && it.mutation === mutation && (it.floor || "Piso 1") === floor && (it.note || "") === note);
-      if (existing) {
-        existing.qty += qty;
+      if (pendingPedestalSlot && pendingPedestalSlot.floor === floor && qty === 1) {
+        acc.items.push({ eternalId, mutation, floor, qty: 1, note, slot: pendingPedestalSlot.slotNum });
+        pendingPedestalSlot = null;
       } else {
-        acc.items.push({ eternalId, mutation, floor, qty, note });
+        pendingPedestalSlot = null;
+        const existing = acc.items.find(it => !it.slot && it.eternalId === eternalId && it.mutation === mutation && (it.floor || "Piso 1") === floor && (it.note || "") === note);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          acc.items.push({ eternalId, mutation, floor, qty, note, slot: null });
+        }
       }
 
       document.getElementById("note-input").value = "";
