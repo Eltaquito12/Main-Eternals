@@ -537,10 +537,9 @@
               <div>
                 <label class="field-label">Piso / Zona</label>
                 <select id="floor-select">
-                  <option value="Piso 1">Piso 1</option>
-                  <option value="Piso 2">Piso 2</option>
-                  <option value="Piso 3">Piso 3</option>
-                  <option value="Sótano">Sótano</option>
+                  <option value="Piso 1">Piso 1 (hasta 10 slots)</option>
+                  <option value="Piso 2">Piso 2 (hasta 8 slots)</option>
+                  <option value="Piso 3">Piso 3 (hasta 10 slots)</option>
                 </select>
               </div>
               <div style="grid-column: 1 / -1;">
@@ -572,7 +571,6 @@
               <option value="Piso 1">Solo Piso 1</option>
               <option value="Piso 2">Solo Piso 2</option>
               <option value="Piso 3">Solo Piso 3</option>
-              <option value="Sótano">Solo Sótano</option>
             </select>
           </div>
         </div>
@@ -699,7 +697,7 @@
         <input id="new-acc-name" type="text" placeholder="Nombre (ej. Vault 16 - Xbox)" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
           <input id="new-acc-tag" type="text" value="Vault" placeholder="Etiqueta" />
-          <input id="new-acc-cap" type="number" value="25" min="1" placeholder="Slots" />
+          <input id="new-acc-cap" type="number" value="28" min="1" placeholder="Slots (28)" />
         </div>
         <button type="button" onclick="createSingleAccount()" class="btn btn-emerald" style="width:100%;">Crear Cuenta</button>
       </div>
@@ -727,7 +725,6 @@
             <option value="Piso 1">Piso 1</option>
             <option value="Piso 2">Piso 2</option>
             <option value="Piso 3">Piso 3</option>
-            <option value="Sótano">Sótano</option>
           </select>
         </div>
       </div>
@@ -885,8 +882,22 @@
       "Football", "Muertos", "Summer", "Galaxy", "Zombie", "ICE&FIRE", "Carnival", "Gingerbread"
     ];
 
-    const FLOORS = ["Piso 1", "Piso 2", "Piso 3", "Sótano"];
+    const FLOORS = ["Piso 1", "Piso 2", "Piso 3"];
     const FLOOR_ORDER = { "Piso 1": 1, "Piso 2": 2, "Piso 3": 3, "Sótano": 4 };
+
+    function getFloorSlotDistribution(capacity) {
+      const cap = Math.max(0, Number(capacity || 0));
+      // Piso 1: 10 slots, Piso 2: 8 slots, Piso 3: 10 slots (total 28).
+      // Si la capacidad es menor a 28, se reducen slots desde arriba hacia abajo (Piso 3 -> Piso 2 -> Piso 1).
+      const p1 = Math.min(10, cap);
+      const p2 = Math.min(8, Math.max(0, cap - 10));
+      const p3 = cap > 28 ? (10 + (cap - 28)) : Math.min(10, Math.max(0, cap - 18));
+      return {
+        "Piso 1": p1,
+        "Piso 2": p2,
+        "Piso 3": p3
+      };
+    }
 
     const STORAGE_KEY = "stb_eternals_vault_v3";
     const LEGACY_STORAGE_KEYS = ["stb_eternals_vault_v3", "stb_eternals_vault_v2", "stb_eternals_vault_v1", "eternals_vault_state"];
@@ -939,7 +950,7 @@
           id: "acc_" + i + "_" + Date.now(),
           name: i === 1 ? "Cuenta 01 - Principal" : `Cuenta ${num} - Vault`,
           tag: i === 1 ? "Principal" : "Vault",
-          capacity: 25,
+          capacity: 28,
           note: "",
           items: []
         });
@@ -1197,14 +1208,19 @@
       const floorFilter = document.getElementById("inventory-floor-filter").value;
 
       if (viewMode === "grid") {
-        const floorsToRender = floorFilter === "all" ? FLOORS : [floorFilter];
-        const slotsPerFloor = Math.max(4, Math.ceil(acc.capacity / 4));
+        const floorDist = getFloorSlotDistribution(acc.capacity);
+        const activeFloors = FLOORS.slice();
+        if (acc.items.some(it => it.floor === "Sótano")) {
+          activeFloors.push("Sótano");
+        }
+        const floorsToRender = floorFilter === "all" ? activeFloors : [floorFilter];
 
         // Build per-floor slot maps (1-based slot numbers)
         const floorSlotMaps = {};
         let assignedAnySlot = false;
 
-        FLOORS.forEach(fl => {
+        activeFloors.forEach(fl => {
+          const baseSlotsForFloor = floorDist[fl] !== undefined ? floorDist[fl] : 0;
           const floorRecords = acc.items
             .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
             .filter(entry => entry.floor === fl);
@@ -1224,7 +1240,7 @@
           });
 
           const maxSlotNeeded = Math.max(
-            slotsPerFloor,
+            baseSlotsForFloor,
             units.length,
             ...units.map(u => u.preferredSlot || 0)
           );
@@ -1267,11 +1283,24 @@
              </div>`
           : `<div style="margin-top:0.65rem;font-size:0.74rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
                <span>💡 Toca <strong>⇄</strong> en un pedestal (o arrástralo en PC) para cambiarlo de lugar o de piso.</span>
+               <span>Distribución actual: P1 (${floorDist["Piso 1"]}) · P2 (${floorDist["Piso 2"]}) · P3 (${floorDist["Piso 3"]})</span>
              </div>`;
 
         invContainer.innerHTML = bannerHtml + floorsToRender.map(floor => {
           const slotArr = floorSlotMaps[floor] || [];
           const occupiedCount = slotArr.filter(Boolean).length;
+          const targetCap = floorDist[floor] !== undefined ? floorDist[floor] : slotArr.length;
+
+          if (slotArr.length === 0) {
+            return `
+              <div class="pedestal-floor-block" style="opacity:0.65;">
+                <div class="row-between">
+                  <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
+                  <span style="font-size:0.73rem;color:var(--muted);">0 / 0 slots (bloqueado por capacidad ${acc.capacity})</span>
+                </div>
+              </div>
+            `;
+          }
 
           const cardsHtml = slotArr.map((unit, idx0) => {
             const slotNum = idx0 + 1;
@@ -1329,7 +1358,7 @@
             <div class="pedestal-floor-block">
               <div class="row-between">
                 <span style="font-size:0.82rem;font-weight:800;color:#67e8f9;">🏠 ${floor}</span>
-                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${slotArr.length} ocupados</span>
+                <span style="font-size:0.73rem;color:var(--muted);">${occupiedCount} / ${targetCap} slots ocupados</span>
               </div>
               <div class="pedestal-grid">${cardsHtml.join("")}</div>
             </div>
@@ -1492,7 +1521,8 @@
     }
 
     function findRecordAtPedestal(acc, floor, slotNum) {
-      const slotsPerFloor = Math.max(4, Math.ceil(acc.capacity / 4));
+      const floorDist = getFloorSlotDistribution(acc.capacity);
+      const baseSlotsForFloor = floorDist[floor] !== undefined ? floorDist[floor] : 0;
       const floorRecords = acc.items
         .map((item, origIdx) => ({ item, origIdx, floor: item.floor || "Piso 1" }))
         .filter(entry => entry.floor === floor);
@@ -1510,7 +1540,7 @@
         }
       });
 
-      const maxSlotNeeded = Math.max(slotsPerFloor, units.length, ...units.map(u => u.preferredSlot || 0));
+      const maxSlotNeeded = Math.max(baseSlotsForFloor, units.length, ...units.map(u => u.preferredSlot || 0));
       const slotArr = new Array(maxSlotNeeded).fill(null);
       const unplaced = [];
       units.forEach(u => {
@@ -1965,7 +1995,7 @@
           id: "acc_" + (start + i) + "_" + Math.random().toString(36).slice(2, 7),
           name: `Cuenta ${num} - Vault`,
           tag: "Vault",
-          capacity: 25,
+          capacity: 28,
           note: "",
           items: []
         });
@@ -1979,7 +2009,7 @@
     function createSingleAccount() {
       const name = document.getElementById("new-acc-name").value.trim() || `Cuenta ${state.accounts.length + 1} - Vault`;
       const tag = document.getElementById("new-acc-tag").value.trim() || "Vault";
-      const capacity = Math.max(1, Number(document.getElementById("new-acc-cap").value || 25));
+      const capacity = Math.max(1, Number(document.getElementById("new-acc-cap").value || 28));
       const newAcc = {
         id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name, tag, capacity, note: "", items: []
