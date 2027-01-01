@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rastreador de Espíritus - Fortnite</title>
+  <title>Gestor de Bases - Steal a Brainrot</title>
   <style>
     :root {
-      --bg-main: #0b0e14;
-      --bg-card: #131824;
-      --bg-card-hover: #1a2132;
-      --border: #252f44;
-      --text-main: #f1f5f9;
+      --bg-main: #090d16;
+      --bg-panel: #111827;
+      --bg-slot: #1a2234;
+      --bg-slot-hover: #232d45;
+      --border: #2a364f;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --accent-base: #38bdf8;
-      --accent-maldito: #a855f7;
-      --accent-fortuna: #f59e0b;
-      --accent-master: #10b981;
+      --accent-primary: #3b82f6;
+      --accent-right: #10b981;
+      --accent-left: #f59e0b;
+      --mut-base: #38bdf8;
+      --mut-maldito: #a855f7;
+      --mut-fortuna: #f59e0b;
     }
 
     * {
@@ -33,31 +36,25 @@
     }
 
     .container {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
     }
 
     header {
-      background: linear-gradient(135deg, #131824 0%, #1e1b4b 100%);
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    }
-
-    .header-top {
+      padding: 20px 24px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: 1.75rem;
-      letter-spacing: 0.5px;
+      font-size: 1.5rem;
       background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -65,31 +62,30 @@
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       margin-top: 4px;
     }
 
-    .actions {
+    .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     button {
       background-color: #1e293b;
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
 
     button:hover {
       background-color: #334155;
-      transform: translateY(-1px);
     }
 
     button.btn-primary {
@@ -101,230 +97,338 @@
       background-color: #1d4ed8;
     }
 
+    button.btn-success {
+      background-color: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
     button.btn-danger {
-      background-color: rgba(220, 38, 38, 0.15);
-      border-color: rgba(220, 38, 38, 0.4);
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
       color: #fca5a5;
     }
 
-    button.btn-danger:hover {
-      background-color: rgba(220, 38, 38, 0.3);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-box {
-      background-color: rgba(11, 14, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 10px;
-      background-color: #0b0e14;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent-base), var(--accent-maldito), var(--accent-fortuna));
-      transition: width 0.3s ease;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--accent-base);
-    }
-
-    .filters {
+    .bases-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-    }
-
-    .filter-btn.active {
-      background-color: var(--accent-base);
-      color: #0b0e14;
-      border-color: var(--accent-base);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background-color: var(--bg-card);
+      margin-bottom: 20px;
+      align-items: center;
+      background-color: var(--bg-panel);
+      padding: 12px 16px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+    }
+
+    .base-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background-color: var(--bg-slot);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .base-tab.active {
+      background-color: var(--accent-primary);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .base-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--bg-panel);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .base-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .base-title-input {
+      background-color: var(--bg-slot);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .badge-info {
+      background-color: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .floors-container {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      gap: 20px;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      background-color: var(--bg-card-hover);
+    .floor-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
     }
 
-    .card.completed-all {
-      border-color: var(--accent-master);
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
-    }
-
-    .card-header {
+    .floor-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
     }
 
-    .spirit-id {
-      font-size: 0.8rem;
+    .floor-title {
+      font-size: 1.1rem;
       font-weight: 700;
-      color: var(--text-muted);
-      background: #0b0e14;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      color: #e2e8f0;
     }
 
-    .mastery-badge {
+    .floor-spec {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Alineación vertical estricta: Izquierda vs Derecha */
+    .columns-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .columns-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-column {
+      background-color: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .side-header.left-label {
+      color: var(--accent-left);
+    }
+
+    .side-header.right-label {
+      color: var(--accent-right);
+    }
+
+    .slot-card {
+      background-color: var(--bg-slot);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 76px;
+      justify-content: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .slot-card:hover {
+      background-color: var(--bg-slot-hover);
+      border-color: #475569;
+    }
+
+    .slot-card.filled {
+      border-left: 4px solid var(--mut-base);
+    }
+
+    .slot-card.filled.mut-maldito {
+      border-left-color: var(--mut-maldito);
+    }
+
+    .slot-card.filled.mut-fortuna {
+      border-left-color: var(--mut-fortuna);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-pos {
       font-size: 0.75rem;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background-color: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      cursor: pointer;
-    }
-
-    .img-wrapper {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background-color: #0b0e14;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .img-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 8px;
-    }
-
-    .img-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
       color: var(--text-muted);
-      font-size: 0.8rem;
-      padding: 12px;
+      background-color: #090d16;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
     }
 
-    .spirit-name {
-      font-size: 1rem;
+    .slot-controls {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-mini {
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      border-radius: 5px;
+    }
+
+    .slot-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brainrot-name {
       font-weight: 700;
-      text-align: center;
-      outline: none;
-      border-bottom: 1px dashed transparent;
-      padding-bottom: 2px;
+      font-size: 0.92rem;
+      color: var(--text-main);
     }
 
-    .spirit-name:focus {
-      border-bottom-color: var(--accent-base);
+    .brainrot-empty {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-style: italic;
     }
 
-    .variants {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .tags {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .tag-mut {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .tag-base {
+      background-color: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .tag-maldito {
+      background-color: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .tag-fortuna {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .tag-lvl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: #090d16;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
 
-    .variant-btn {
-      padding: 7px 4px;
-      font-size: 0.75rem;
-      border-radius: 8px;
-      text-align: center;
-      background-color: #0b0e14;
+    .form-group label {
+      font-size: 0.82rem;
       color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      background-color: var(--bg-slot);
       border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
     }
 
-    .variant-btn.base.active {
-      background-color: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent-base);
-      color: #7dd3fc;
-    }
-
-    .variant-btn.maldito.active {
-      background-color: rgba(168, 85, 247, 0.2);
-      border-color: var(--accent-maldito);
-      color: #d8b4fe;
-    }
-
-    .variant-btn.fortuna.active {
-      background-color: rgba(245, 158, 11, 0.2);
-      border-color: var(--accent-fortuna);
-      color: #fcd34d;
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     input[type="file"] {
@@ -335,232 +439,440 @@
 <body>
   <div class="container">
     <header>
-      <div class="header-top">
-        <div>
-          <h1>Rastreador de Espíritus — Fortnite</h1>
-          <p class="subtitle">Colección de 35 Espíritus • Variantes Base, Maldito y Fortuna (Carpeta: <code>espiritus/001.png</code> - <code>035.png</code>)</p>
-        </div>
-        <div class="actions">
-          <button class="btn-primary" onclick="exportData()">Exportar JSON</button>
-          <button onclick="document.getElementById('importFile').click()">Importar JSON</button>
-          <input type="file" id="importFile" accept=".json" onchange="importData(event)" />
-          <button class="btn-danger" onclick="resetAll()">Reiniciar Todo</button>
-        </div>
+      <div>
+        <h1>Gestor de Bases — Steal a Brainrot</h1>
+        <p class="subtitle">Estándar exacto en todas las bases: 28 slots (P1: 5 Der / 5 Izq • P2: 5 Der / 3 Izq • P3: 5 Der / 5 Izq)</p>
       </div>
-
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">Progreso Total</div>
-          <div class="stat-value" id="statTotal">0 / 105 (0%)</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label" style="color: var(--accent-base);">Variante Base</div>
-          <div class="stat-value" id="statBase">0 / 35</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label" style="color: var(--accent-maldito);">Variante Maldito</div>
-          <div class="stat-value" id="statMaldito">0 / 35</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label" style="color: var(--accent-fortuna);">Variante Fortuna</div>
-          <div class="stat-value" id="statFortuna">0 / 35</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label" style="color: var(--accent-master);">Completados (3/3)</div>
-          <div class="stat-value" id="statMaster">0 / 35</div>
-        </div>
-      </div>
-
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressBar"></div>
+      <div class="header-actions">
+        <button class="btn-success" onclick="enforceAllBasesLayout()">Aplicar 5-5 / 5-3 / 5-5 a Todas</button>
+        <button class="btn-primary" onclick="exportJSON()">Exportar JSON</button>
+        <button onclick="document.getElementById('importInput').click()">Importar JSON</button>
+        <input type="file" id="importInput" accept=".json" onchange="importJSON(event)" />
       </div>
     </header>
 
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Buscar por número (ej. 005) o nombre (clic en el nombre para editar)..." oninput="renderGrid()" />
+    <div class="bases-bar" id="basesBar"></div>
+
+    <div class="base-toolbar">
+      <div class="base-title-group">
+        <input type="text" id="baseNameInput" class="base-title-input" onchange="renameCurrentBase(this.value)" />
+        <span class="badge-info" id="baseStatsBadge">Ocupados: 0 / 28</span>
       </div>
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todos (35)</button>
-        <button class="filter-btn" data-filter="incomplete" onclick="setFilter('incomplete', this)">Incompletos</button>
-        <button class="filter-btn" data-filter="completed" onclick="setFilter('completed', this)">Completos (3/3)</button>
-        <button class="filter-btn" data-filter="missing-base" onclick="setFilter('missing-base', this)">Falta Base</button>
-        <button class="filter-btn" data-filter="missing-maldito" onclick="setFilter('missing-maldito', this)">Falta Maldito</button>
-        <button class="filter-btn" data-filter="missing-fortuna" onclick="setFilter('missing-fortuna', this)">Falta Fortuna</button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-primary" onclick="quickAddAutoFill()">+ Agregar en Siguiente Espacio (Der → Izq)</button>
+        <button class="btn-danger" onclick="clearCurrentBase()">Vaciar Esta Base</button>
       </div>
     </div>
 
-    <div class="grid" id="spiritsGrid"></div>
+    <div class="floors-container" id="floorsContainer"></div>
+  </div>
+
+  <!-- Modal de Edición -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h2 id="modalTitle">Editar Pedestal</h2>
+      <div class="form-group">
+        <label>Nombre del Brainrot (dejar vacío para liberar pedestal)</label>
+        <input type="text" id="editName" placeholder="Ej. Tralalero Tralala..." />
+      </div>
+      <div class="form-group">
+        <label>Mutación</label>
+        <select id="editMutation">
+          <option value="Base">Base</option>
+          <option value="Maldito">Maldito</option>
+          <option value="Fortuna">Fortuna</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Nivel (1 - 5)</label>
+        <select id="editLevel">
+          <option value="1">Nivel 1</option>
+          <option value="2">Nivel 2</option>
+          <option value="3">Nivel 3</option>
+          <option value="4">Nivel 4</option>
+          <option value="5">Nivel 5</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger" onclick="clearEditingSlot()">Vaciar</button>
+        <button onclick="closeModal()">Cancelar</button>
+        <button class="btn-primary" onclick="saveSlotEdit()">Guardar</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const TOTAL_SPIRITS = 35;
-    const STORAGE_KEY = 'fortnite_espiritus_tracker_v1';
-    let currentFilter = 'all';
+    const STORAGE_KEY = 'sab_bases_tracker_28_exact_v2';
 
-    function padId(num) {
-      return String(num).padStart(3, '0');
-    }
+    // Estructura estricta para TODAS las bases:
+    // Piso 1: 5 derecha, 5 izquierda (10)
+    // Piso 2: 5 derecha, 3 izquierda (8)
+    // Piso 3: 5 derecha, 5 izquierda (10)
+    // Total: 28 slots por base
+    const FLOOR_LAYOUTS = [
+      { floor: 1, title: 'Primer Piso', rightCount: 5, leftCount: 5 },
+      { floor: 2, title: 'Segundo Piso', rightCount: 5, leftCount: 3 },
+      { floor: 3, title: 'Tercer Piso', rightCount: 5, leftCount: 5 }
+    ];
 
-    function createDefaultState() {
-      const items = [];
-      for (let i = 1; i <= TOTAL_SPIRITS; i++) {
-        const id = padId(i);
-        items.push({
-          id: id,
-          name: `Espíritu #${id}`,
-          base: false,
-          maldito: false,
-          fortuna: false,
-          mastery: 0
-        });
+    function buildStrictSlots(existingSlots = []) {
+      const strictSlots = [];
+      let idx = 0;
+      for (const cfg of FLOOR_LAYOUTS) {
+        // Primero Derecha (1..5), luego Izquierda (1..5 o 1..3)
+        for (let r = 1; r <= cfg.rightCount; r++) {
+          const prev = existingSlots[idx] || {};
+          strictSlots.push({
+            floor: cfg.floor,
+            side: 'right',
+            pos: r,
+            name: prev.name || '',
+            mutation: prev.mutation || 'Base',
+            level: prev.level || 1
+          });
+          idx++;
+        }
+        for (let l = 1; l <= cfg.leftCount; l++) {
+          const prev = existingSlots[idx] || {};
+          strictSlots.push({
+            floor: cfg.floor,
+            side: 'left',
+            pos: l,
+            name: prev.name || '',
+            mutation: prev.mutation || 'Base',
+            level: prev.level || 1
+          });
+          idx++;
+        }
       }
-      return items;
+      return strictSlots;
     }
 
-    let spirits = loadState();
+    function createBase(name, existingSlots = []) {
+      return {
+        id: 'base_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name,
+        slots: buildStrictSlots(existingSlots)
+      };
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || parsed.length !== TOTAL_SPIRITS) {
-          return createDefaultState();
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.bases) && parsed.bases.length > 0) {
+            // Garantizar que TODAS las bases cargadas respeten 5-5 / 5-3 / 5-5
+            parsed.bases = parsed.bases.map((b, i) => ({
+              id: b.id || `base_${i + 1}`,
+              name: b.name || `Base ${i + 1}`,
+              slots: buildStrictSlots(b.slots || [])
+            }));
+            if (parsed.activeIndex >= parsed.bases.length) parsed.activeIndex = 0;
+            return parsed;
+          }
         }
-        return parsed;
-      } catch (e) {
-        return createDefaultState();
+      } catch (e) {}
+
+      // Por defecto 9 bases (Bases 1 a 9) todas con estructura 5-5 / 5-3 / 5-5
+      const defaultBases = [];
+      for (let i = 1; i <= 9; i++) {
+        defaultBases.push(createBase(`Base ${i}`));
+      }
+      return { bases: defaultBases, activeIndex: 0 };
+    }
+
+    let state = loadState();
+    let editingSlotIndex = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function enforceAllBasesLayout() {
+      state.bases.forEach(base => {
+        base.slots = buildStrictSlots(base.slots);
+      });
+      saveState();
+      renderAll();
+      alert('Se aplicó la distribución exacta (P1: 5 Der / 5 Izq, P2: 5 Der / 3 Izq, P3: 5 Der / 5 Izq) a todas las bases.');
+    }
+
+    function selectBase(index) {
+      state.activeIndex = index;
+      saveState();
+      renderAll();
+    }
+
+    function addBase() {
+      const nextNum = state.bases.length + 1;
+      state.bases.push(createBase(`Base ${nextNum}`));
+      state.activeIndex = state.bases.length - 1;
+      saveState();
+      renderAll();
+    }
+
+    function deleteCurrentBase() {
+      if (state.bases.length <= 1) {
+        alert('Debe existir al menos una base.');
+        return;
+      }
+      if (confirm(`¿Eliminar "${state.bases[state.activeIndex].name}"?`)) {
+        state.bases.splice(state.activeIndex, 1);
+        state.activeIndex = Math.max(0, state.activeIndex - 1);
+        saveState();
+        renderAll();
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(spirits));
-      updateStats();
-    }
-
-    function toggleVariant(index, variant) {
-      spirits[index][variant] = !spirits[index][variant];
-      saveState();
-      renderGrid();
-    }
-
-    function cycleMastery(index) {
-      spirits[index].mastery = (spirits[index].mastery + 1) % 6;
-      saveState();
-      renderGrid();
-    }
-
-    function updateName(index, newName) {
+    function renameCurrentBase(newName) {
       const trimmed = newName.trim();
-      spirits[index].name = trimmed || `Espíritu #${spirits[index].id}`;
-      saveState();
+      if (trimmed) {
+        state.bases[state.activeIndex].name = trimmed;
+        saveState();
+        renderBasesBar();
+      }
     }
 
-    function setFilter(filter, btn) {
-      currentFilter = filter;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderGrid();
+    function clearCurrentBase() {
+      const base = state.bases[state.activeIndex];
+      if (confirm(`¿Vaciar todos los 28 pedestales de "${base.name}"?`)) {
+        base.slots = buildStrictSlots([]);
+        saveState();
+        renderAll();
+      }
     }
 
-    function updateStats() {
-      let baseCount = 0;
-      let malditoCount = 0;
-      let fortunaCount = 0;
-      let masterCount = 0;
+    function getCurrentBase() {
+      // Asegurar siempre el layout exacto antes de renderizar o editar
+      const base = state.bases[state.activeIndex];
+      if (!base.slots || base.slots.length !== 28) {
+        base.slots = buildStrictSlots(base.slots || []);
+      }
+      return base;
+    }
 
-      spirits.forEach(s => {
-        if (s.base) baseCount++;
-        if (s.maldito) malditoCount++;
-        if (s.fortuna) fortunaCount++;
-        if (s.base && s.maldito && s.fortuna) masterCount++;
+    function renderBasesBar() {
+      const bar = document.getElementById('basesBar');
+      bar.innerHTML = '';
+
+      state.bases.forEach((b, idx) => {
+        const filled = b.slots.filter(s => s.name.trim() !== '').length;
+        const btn = document.createElement('button');
+        btn.className = `base-tab ${idx === state.activeIndex ? 'active' : ''}`;
+        btn.textContent = `${b.name} (${filled}/28)`;
+        btn.onclick = () => selectBase(idx);
+        bar.appendChild(btn);
       });
 
-      const totalCollected = baseCount + malditoCount + fortunaCount;
-      const maxTotal = TOTAL_SPIRITS * 3;
-      const pct = Math.round((totalCollected / maxTotal) * 100);
+      const addBtn = document.createElement('button');
+      addBtn.textContent = '+ Nueva Base';
+      addBtn.onclick = addBase;
+      bar.appendChild(addBtn);
 
-      document.getElementById('statTotal').textContent = `${totalCollected} / ${maxTotal} (${pct}%)`;
-      document.getElementById('statBase').textContent = `${baseCount} / ${TOTAL_SPIRITS}`;
-      document.getElementById('statMaldito').textContent = `${malditoCount} / ${TOTAL_SPIRITS}`;
-      document.getElementById('statFortuna').textContent = `${fortunaCount} / ${TOTAL_SPIRITS}`;
-      document.getElementById('statMaster').textContent = `${masterCount} / ${TOTAL_SPIRITS}`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
+      if (state.bases.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Eliminar Base Actual';
+        delBtn.onclick = deleteCurrentBase;
+        bar.appendChild(delBtn);
+      }
     }
 
-    function renderGrid() {
-      const grid = document.getElementById('spiritsGrid');
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-      grid.innerHTML = '';
+    function renderFloors() {
+      const base = getCurrentBase();
+      document.getElementById('baseNameInput').value = base.name;
+      const filledCount = base.slots.filter(s => s.name.trim() !== '').length;
+      document.getElementById('baseStatsBadge').textContent = `Ocupados: ${filledCount} / 28`;
 
-      spirits.forEach((s, index) => {
-        const isAll = s.base && s.maldito && s.fortuna;
+      const container = document.getElementById('floorsContainer');
+      container.innerHTML = '';
 
-        if (currentFilter === 'completed' && !isAll) return;
-        if (currentFilter === 'incomplete' && isAll) return;
-        if (currentFilter === 'missing-base' && s.base) return;
-        if (currentFilter === 'missing-maldito' && s.maldito) return;
-        if (currentFilter === 'missing-fortuna' && s.fortuna) return;
+      FLOOR_LAYOUTS.forEach(cfg => {
+        const floorCard = document.createElement('div');
+        floorCard.className = 'floor-card';
 
-        if (query && !s.id.includes(query) && !s.name.toLowerCase().includes(query)) {
-          return;
-        }
+        const floorSlots = base.slots
+          .map((slot, globalIndex) => ({ ...slot, globalIndex }))
+          .filter(s => s.floor === cfg.floor);
 
-        const card = document.createElement('div');
-        card.className = `card ${isAll ? 'completed-all' : ''}`;
+        const leftSlots = floorSlots.filter(s => s.side === 'left');
+        const rightSlots = floorSlots.filter(s => s.side === 'right');
 
-        card.innerHTML = `
-          <div class="card-header">
-            <span class="spirit-id">#${s.id}</span>
-            <span class="mastery-badge" title="Clic para cambiar nivel de maestría" onclick="cycleMastery(${index})">
-              Maestría Nv.${s.mastery}
-            </span>
+        floorCard.innerHTML = `
+          <div class="floor-header">
+            <span class="floor-title">${cfg.title} (Piso ${cfg.floor})</span>
+            <span class="floor-spec">Derecha: ${cfg.rightCount} pedestales • Izquierda: ${cfg.leftCount} pedestales</span>
           </div>
-          <div class="img-wrapper">
-            <img src="espiritus/${s.id}.png" alt="${s.name}"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="img-fallback">
-              <strong>#${s.id}</strong>
-              <span>espiritus/${s.id}.png</span>
+          <div class="columns-wrapper">
+            <div class="side-column" id="floor-${cfg.floor}-left">
+              <div class="side-header left-label">
+                <span>LADO IZQUIERDO (${cfg.leftCount})</span>
+                <span>Orden: ${cfg.rightCount + 1} → ${cfg.rightCount + cfg.leftCount}</span>
+              </div>
+            </div>
+            <div class="side-column" id="floor-${cfg.floor}-right">
+              <div class="side-header right-label">
+                <span>LADO DERECHO (${cfg.rightCount}) — Se llena primero</span>
+                <span>Orden: 1 → ${cfg.rightCount}</span>
+              </div>
             </div>
           </div>
-          <div class="spirit-name" contenteditable="true" onblur="updateName(${index}, this.textContent)">${s.name}</div>
-          <div class="variants">
-            <button class="variant-btn base ${s.base ? 'active' : ''}" onclick="toggleVariant(${index}, 'base')">Base</button>
-            <button class="variant-btn maldito ${s.maldito ? 'active' : ''}" onclick="toggleVariant(${index}, 'maldito')">Maldito</button>
-            <button class="variant-btn fortuna ${s.fortuna ? 'active' : ''}" onclick="toggleVariant(${index}, 'fortuna')">Fortuna</button>
-          </div>
         `;
-        grid.appendChild(card);
+
+        container.appendChild(floorCard);
+
+        const leftCol = floorCard.querySelector(`#floor-${cfg.floor}-left`);
+        const rightCol = floorCard.querySelector(`#floor-${cfg.floor}-right`);
+
+        leftSlots.forEach(slot => leftCol.appendChild(createSlotElement(slot)));
+        rightSlots.forEach(slot => rightCol.appendChild(createSlotElement(slot)));
       });
     }
 
-    function exportData() {
-      const dataStr = JSON.stringify(spirits, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+    function createSlotElement(slot) {
+      const hasItem = slot.name && slot.name.trim() !== '';
+      const mutClass = slot.mutation === 'Maldito' ? 'mut-maldito' : slot.mutation === 'Fortuna' ? 'mut-fortuna' : '';
+      const tagClass = slot.mutation === 'Maldito' ? 'tag-maldito' : slot.mutation === 'Fortuna' ? 'tag-fortuna' : 'tag-base';
+
+      const div = document.createElement('div');
+      div.className = `slot-card ${hasItem ? 'filled ' + mutClass : ''}`;
+
+      const sideLabel = slot.side === 'right' ? 'Der' : 'Izq';
+
+      div.innerHTML = `
+        <div class="slot-top">
+          <span class="slot-pos">P${slot.floor} • ${sideLabel} #${slot.pos}</span>
+          <div class="slot-controls">
+            <button class="btn-mini" title="Subir posición" onclick="swapAdjacent(${slot.globalIndex}, -1)">↑</button>
+            <button class="btn-mini" title="Bajar posición" onclick="swapAdjacent(${slot.globalIndex}, 1)">↓</button>
+            <button class="btn-mini btn-primary" onclick="openEditModal(${slot.globalIndex})">Editar</button>
+          </div>
+        </div>
+        <div class="slot-body">
+          ${
+            hasItem
+              ? `<span class="brainrot-name">${escapeHtml(slot.name)}</span>
+                 <div class="tags">
+                   <span class="tag-mut ${tagClass}">${slot.mutation}</span>
+                   <span class="tag-lvl">Nv.${slot.level}</span>
+                 </div>`
+              : `<span class="brainrot-empty">Pedestal vacío</span>`
+          }
+        </div>
+      `;
+      return div;
+    }
+
+    function swapAdjacent(index, delta) {
+      const base = getCurrentBase();
+      const target = index + delta;
+      if (target < 0 || target >= base.slots.length) return;
+
+      const temp = {
+        name: base.slots[index].name,
+        mutation: base.slots[index].mutation,
+        level: base.slots[index].level
+      };
+      base.slots[index].name = base.slots[target].name;
+      base.slots[index].mutation = base.slots[target].mutation;
+      base.slots[index].level = base.slots[target].level;
+
+      base.slots[target].name = temp.name;
+      base.slots[target].mutation = temp.mutation;
+      base.slots[target].level = temp.level;
+
+      saveState();
+      renderAll();
+    }
+
+    function quickAddAutoFill() {
+      const base = getCurrentBase();
+      // El arreglo ya está ordenado por piso y dentro de cada piso: Derecha (1..5) primero, Izquierda (1..5 o 1..3) después
+      const nextEmptyIdx = base.slots.findIndex(s => !s.name || s.name.trim() === '');
+      if (nextEmptyIdx === -1) {
+        alert('Esta base ya tiene sus 28 pedestales llenos.');
+        return;
+      }
+      openEditModal(nextEmptyIdx);
+    }
+
+    function openEditModal(index) {
+      editingSlotIndex = index;
+      const base = getCurrentBase();
+      const slot = base.slots[index];
+      const sideText = slot.side === 'right' ? 'Derecha' : 'Izquierda';
+
+      document.getElementById('modalTitle').textContent = `Piso ${slot.floor} — ${sideText} #${slot.pos}`;
+      document.getElementById('editName').value = slot.name || '';
+      document.getElementById('editMutation').value = slot.mutation || 'Base';
+      document.getElementById('editLevel').value = String(slot.level || 1);
+
+      document.getElementById('editModal').classList.add('open');
+      setTimeout(() => document.getElementById('editName').focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').classList.remove('open');
+      editingSlotIndex = null;
+    }
+
+    function saveSlotEdit() {
+      if (editingSlotIndex === null) return;
+      const base = getCurrentBase();
+      base.slots[editingSlotIndex].name = document.getElementById('editName').value.trim();
+      base.slots[editingSlotIndex].mutation = document.getElementById('editMutation').value;
+      base.slots[editingSlotIndex].level = parseInt(document.getElementById('editLevel').value, 10) || 1;
+
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function clearEditingSlot() {
+      if (editingSlotIndex === null) return;
+      const base = getCurrentBase();
+      base.slots[editingSlotIndex].name = '';
+      base.slots[editingSlotIndex].mutation = 'Base';
+      base.slots[editingSlotIndex].level = 1;
+
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'progreso_espiritus_fortnite.json';
+      a.download = 'bases_steal_a_brainrot_28slots.json';
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    function importData(event) {
+    function importJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
           const imported = JSON.parse(e.target.result);
-          if (Array.isArray(imported) && imported.length === TOTAL_SPIRITS) {
-            spirits = imported;
+          if (imported && Array.isArray(imported.bases) && imported.bases.length > 0) {
+            imported.bases = imported.bases.map((b, i) => ({
+              id: b.id || `base_${i + 1}`,
+              name: b.name || `Base ${i + 1}`,
+              slots: buildStrictSlots(b.slots || [])
+            }));
+            state = {
+              bases: imported.bases,
+              activeIndex: 0
+            };
             saveState();
-            renderGrid();
-            alert('Progreso importado correctamente.');
+            renderAll();
+            alert('Bases importadas y estandarizadas a 5-5 / 5-3 / 5-5 correctamente.');
           } else {
-            alert('El archivo JSON no tiene el formato válido de 35 espíritus.');
+            alert('Formato de archivo JSON inválido.');
           }
         } catch (err) {
           alert('Error al leer el archivo JSON.');
@@ -570,16 +882,20 @@
       event.target.value = '';
     }
 
-    function resetAll() {
-      if (confirm('¿Seguro que deseas reiniciar todo tu progreso de los 35 espíritus?')) {
-        spirits = createDefaultState();
-        saveState();
-        renderGrid();
-      }
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    updateStats();
-    renderGrid();
+    function renderAll() {
+      renderBasesBar();
+      renderFloors();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
