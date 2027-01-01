@@ -1367,7 +1367,7 @@
             if (unit) {
               const { item, origIdx, unitOffset } = unit;
               const et = ETERNALS_DATA.find(e => e.id === item.eternalId) || { id: item.eternalId, name: "Desconocido", income: 0 };
-              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\'");
+              const safeLabel = `#${et.id} ${et.name}`.replace(/'/g, "\\'");
 
               return `
                 <div
@@ -1411,10 +1411,6 @@
             }
           };
 
-          // Llenado estrictamente de derecha a izquierda:
-          // Los primeros flLayout.right slots van a Derecha (Der #1 .. Der #N)
-          // Los siguientes flLayout.left slots van a Izquierda (Izq #1 .. Izq #N)
-          // Si hay registros extra asignados a este piso por encima de su capacidad, aparecen abajo como excedente
           const flLayout = floorLayout[floor] || { right: 5, left: 5 };
           const rightCap = Math.min(flLayout.right, slotArr.length);
           const leftCap = Math.min(flLayout.left, Math.max(0, slotArr.length - rightCap));
@@ -1888,8 +1884,7 @@
       });
       if (lines.length === 1) lines.push("(Aún no tienes Brainrots registrados)");
       openBackupModal();
-      safeCopyText(lines.join("
-"), "Lista global copiada al portapapeles");
+      safeCopyText(lines.join("\n"), "Lista global copiada al portapapeles");
     }
 
     function renderCatalog() {
