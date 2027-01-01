@@ -209,7 +209,7 @@
       color: var(--text-muted);
     }
 
-    /* Alineación vertical estricta: Izquierda vs Derecha */
+    /* Distribución visual de derecha a izquierda: Columna Derecha primero, Columna Izquierda después */
     .columns-wrapper {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -243,12 +243,12 @@
       border-bottom: 1px dashed var(--border);
     }
 
-    .side-header.left-label {
-      color: var(--accent-left);
-    }
-
     .side-header.right-label {
       color: var(--accent-right);
+    }
+
+    .side-header.left-label {
+      color: var(--accent-left);
     }
 
     .slot-card {
@@ -296,6 +296,22 @@
       padding: 2px 7px;
       border-radius: 5px;
       border: 1px solid var(--border);
+    }
+
+    .slot-order-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background-color: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .slot-order-badge.left-order {
+      color: #fcd34d;
+      background-color: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
     }
 
     .slot-controls {
@@ -441,10 +457,10 @@
     <header>
       <div>
         <h1>Gestor de Bases — Steal a Brainrot</h1>
-        <p class="subtitle">Estándar exacto en todas las bases: 28 slots (P1: 5 Der / 5 Izq • P2: 5 Der / 3 Izq • P3: 5 Der / 5 Izq)</p>
+        <p class="subtitle">Llenado estricto de Derecha a Izquierda en todas las bases: P1 (5 Der → 5 Izq) • P2 (5 Der → 3 Izq) • P3 (5 Der → 5 Izq)</p>
       </div>
       <div class="header-actions">
-        <button class="btn-success" onclick="enforceAllBasesLayout()">Aplicar 5-5 / 5-3 / 5-5 a Todas</button>
+        <button class="btn-success" onclick="repackCurrentRightToLeft()">Compactar Derecha → Izquierda</button>
         <button class="btn-primary" onclick="exportJSON()">Exportar JSON</button>
         <button onclick="document.getElementById('importInput').click()">Importar JSON</button>
         <input type="file" id="importInput" accept=".json" onchange="importJSON(event)" />
@@ -459,7 +475,7 @@
         <span class="badge-info" id="baseStatsBadge">Ocupados: 0 / 28</span>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-primary" onclick="quickAddAutoFill()">+ Agregar en Siguiente Espacio (Der → Izq)</button>
+        <button class="btn-primary" onclick="quickAddAutoFill()">+ Agregar (Siguiente: Derecha → Izquierda)</button>
         <button class="btn-danger" onclick="clearCurrentBase()">Vaciar Esta Base</button>
       </div>
     </div>
@@ -502,13 +518,12 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'sab_bases_tracker_28_exact_v2';
+    const STORAGE_KEY = 'sab_bases_tracker_28_rtl_v3';
 
-    // Estructura estricta para TODAS las bases:
-    // Piso 1: 5 derecha, 5 izquierda (10)
-    // Piso 2: 5 derecha, 3 izquierda (8)
-    // Piso 3: 5 derecha, 5 izquierda (10)
-    // Total: 28 slots por base
+    // Estructura estricta de llenado de DERECHA a IZQUIERDA en TODAS las bases:
+    // Piso 1: 5 derecha (orden 1..5), luego 5 izquierda (orden 6..10)
+    // Piso 2: 5 derecha (orden 11..15), luego 3 izquierda (orden 16..18)
+    // Piso 3: 5 derecha (orden 19..23), luego 5 izquierda (orden 24..28)
     const FLOOR_LAYOUTS = [
       { floor: 1, title: 'Primer Piso', rightCount: 5, leftCount: 5 },
       { floor: 2, title: 'Segundo Piso', rightCount: 5, leftCount: 3 },
@@ -519,25 +534,28 @@
       const strictSlots = [];
       let idx = 0;
       for (const cfg of FLOOR_LAYOUTS) {
-        // Primero Derecha (1..5), luego Izquierda (1..5 o 1..3)
+        // 1° Derecha (1..5)
         for (let r = 1; r <= cfg.rightCount; r++) {
           const prev = existingSlots[idx] || {};
           strictSlots.push({
             floor: cfg.floor,
             side: 'right',
             pos: r,
+            orderNum: idx + 1,
             name: prev.name || '',
             mutation: prev.mutation || 'Base',
             level: prev.level || 1
           });
           idx++;
         }
+        // 2° Izquierda (1..5 o 1..3)
         for (let l = 1; l <= cfg.leftCount; l++) {
           const prev = existingSlots[idx] || {};
           strictSlots.push({
             floor: cfg.floor,
             side: 'left',
             pos: l,
+            orderNum: idx + 1,
             name: prev.name || '',
             mutation: prev.mutation || 'Base',
             level: prev.level || 1
@@ -562,7 +580,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.bases) && parsed.bases.length > 0) {
-            // Garantizar que TODAS las bases cargadas respeten 5-5 / 5-3 / 5-5
             parsed.bases = parsed.bases.map((b, i) => ({
               id: b.id || `base_${i + 1}`,
               name: b.name || `Base ${i + 1}`,
@@ -574,7 +591,6 @@
         }
       } catch (e) {}
 
-      // Por defecto 9 bases (Bases 1 a 9) todas con estructura 5-5 / 5-3 / 5-5
       const defaultBases = [];
       for (let i = 1; i <= 9; i++) {
         defaultBases.push(createBase(`Base ${i}`));
@@ -589,13 +605,15 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function enforceAllBasesLayout() {
-      state.bases.forEach(base => {
-        base.slots = buildStrictSlots(base.slots);
-      });
+    function repackCurrentRightToLeft() {
+      const base = getCurrentBase();
+      const filledItems = base.slots
+        .filter(s => s.name && s.name.trim() !== '')
+        .map(s => ({ name: s.name, mutation: s.mutation, level: s.level }));
+
+      base.slots = buildStrictSlots(filledItems);
       saveState();
       renderAll();
-      alert('Se aplicó la distribución exacta (P1: 5 Der / 5 Izq, P2: 5 Der / 3 Izq, P3: 5 Der / 5 Izq) a todas las bases.');
     }
 
     function selectBase(index) {
@@ -644,7 +662,6 @@
     }
 
     function getCurrentBase() {
-      // Asegurar siempre el layout exacto antes de renderizar o editar
       const base = state.bases[state.activeIndex];
       if (!base.slots || base.slots.length !== 28) {
         base.slots = buildStrictSlots(base.slots || []);
@@ -696,25 +713,31 @@
           .map((slot, globalIndex) => ({ ...slot, globalIndex }))
           .filter(s => s.floor === cfg.floor);
 
-        const leftSlots = floorSlots.filter(s => s.side === 'left');
         const rightSlots = floorSlots.filter(s => s.side === 'right');
+        const leftSlots = floorSlots.filter(s => s.side === 'left');
 
+        const firstRightOrder = rightSlots[0].orderNum;
+        const lastRightOrder = rightSlots[rightSlots.length - 1].orderNum;
+        const firstLeftOrder = leftSlots[0].orderNum;
+        const lastLeftOrder = leftSlots[leftSlots.length - 1].orderNum;
+
+        // Columna 1: DERECHA (se llena primero) -> Columna 2: IZQUIERDA (se llena después)
         floorCard.innerHTML = `
           <div class="floor-header">
             <span class="floor-title">${cfg.title} (Piso ${cfg.floor})</span>
-            <span class="floor-spec">Derecha: ${cfg.rightCount} pedestales • Izquierda: ${cfg.leftCount} pedestales</span>
+            <span class="floor-spec">1° Derecha (${cfg.rightCount}) → 2° Izquierda (${cfg.leftCount})</span>
           </div>
           <div class="columns-wrapper">
-            <div class="side-column" id="floor-${cfg.floor}-left">
-              <div class="side-header left-label">
-                <span>LADO IZQUIERDO (${cfg.leftCount})</span>
-                <span>Orden: ${cfg.rightCount + 1} → ${cfg.rightCount + cfg.leftCount}</span>
-              </div>
-            </div>
             <div class="side-column" id="floor-${cfg.floor}-right">
               <div class="side-header right-label">
-                <span>LADO DERECHO (${cfg.rightCount}) — Se llena primero</span>
-                <span>Orden: 1 → ${cfg.rightCount}</span>
+                <span>1° LADO DERECHO (${cfg.rightCount})</span>
+                <span>Slots #${firstRightOrder} → #${lastRightOrder}</span>
+              </div>
+            </div>
+            <div class="side-column" id="floor-${cfg.floor}-left">
+              <div class="side-header left-label">
+                <span>2° LADO IZQUIERDO (${cfg.leftCount})</span>
+                <span>Slots #${firstLeftOrder} → #${lastLeftOrder}</span>
               </div>
             </div>
           </div>
@@ -722,11 +745,11 @@
 
         container.appendChild(floorCard);
 
-        const leftCol = floorCard.querySelector(`#floor-${cfg.floor}-left`);
         const rightCol = floorCard.querySelector(`#floor-${cfg.floor}-right`);
+        const leftCol = floorCard.querySelector(`#floor-${cfg.floor}-left`);
 
-        leftSlots.forEach(slot => leftCol.appendChild(createSlotElement(slot)));
         rightSlots.forEach(slot => rightCol.appendChild(createSlotElement(slot)));
+        leftSlots.forEach(slot => leftCol.appendChild(createSlotElement(slot)));
       });
     }
 
@@ -739,13 +762,17 @@
       div.className = `slot-card ${hasItem ? 'filled ' + mutClass : ''}`;
 
       const sideLabel = slot.side === 'right' ? 'Der' : 'Izq';
+      const orderBadgeClass = slot.side === 'left' ? 'slot-order-badge left-order' : 'slot-order-badge';
 
       div.innerHTML = `
         <div class="slot-top">
-          <span class="slot-pos">P${slot.floor} • ${sideLabel} #${slot.pos}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="${orderBadgeClass}">Orden #${slot.orderNum}</span>
+            <span class="slot-pos">P${slot.floor} • ${sideLabel} #${slot.pos}</span>
+          </div>
           <div class="slot-controls">
-            <button class="btn-mini" title="Subir posición" onclick="swapAdjacent(${slot.globalIndex}, -1)">↑</button>
-            <button class="btn-mini" title="Bajar posición" onclick="swapAdjacent(${slot.globalIndex}, 1)">↓</button>
+            <button class="btn-mini" title="Mover antes en orden (Der → Izq)" onclick="swapAdjacent(${slot.globalIndex}, -1)">↑</button>
+            <button class="btn-mini" title="Mover después en orden (Der → Izq)" onclick="swapAdjacent(${slot.globalIndex}, 1)">↓</button>
             <button class="btn-mini btn-primary" onclick="openEditModal(${slot.globalIndex})">Editar</button>
           </div>
         </div>
@@ -788,7 +815,8 @@
 
     function quickAddAutoFill() {
       const base = getCurrentBase();
-      // El arreglo ya está ordenado por piso y dentro de cada piso: Derecha (1..5) primero, Izquierda (1..5 o 1..3) después
+      // Busca el primer espacio vacío siguiendo estrictamente:
+      // P1 Der 1..5 -> P1 Izq 1..5 -> P2 Der 1..5 -> P2 Izq 1..3 -> P3 Der 1..5 -> P3 Izq 1..5
       const nextEmptyIdx = base.slots.findIndex(s => !s.name || s.name.trim() === '');
       if (nextEmptyIdx === -1) {
         alert('Esta base ya tiene sus 28 pedestales llenos.');
@@ -803,7 +831,7 @@
       const slot = base.slots[index];
       const sideText = slot.side === 'right' ? 'Derecha' : 'Izquierda';
 
-      document.getElementById('modalTitle').textContent = `Piso ${slot.floor} — ${sideText} #${slot.pos}`;
+      document.getElementById('modalTitle').textContent = `Orden #${slot.orderNum} • Piso ${slot.floor} (${sideText} #${slot.pos})`;
       document.getElementById('editName').value = slot.name || '';
       document.getElementById('editMutation').value = slot.mutation || 'Base';
       document.getElementById('editLevel').value = String(slot.level || 1);
@@ -870,7 +898,7 @@
             };
             saveState();
             renderAll();
-            alert('Bases importadas y estandarizadas a 5-5 / 5-3 / 5-5 correctamente.');
+            alert('Bases importadas con orden estricto de Derecha a Izquierda (5-5 / 5-3 / 5-5).');
           } else {
             alert('Formato de archivo JSON inválido.');
           }
