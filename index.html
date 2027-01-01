@@ -6,19 +6,16 @@
   <title>Gestor de Bases - Steal a Brainrot</title>
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-panel: #111827;
-      --bg-slot: #1a2234;
-      --bg-slot-hover: #232d45;
-      --border: #2a364f;
-      --text-main: #f8fafc;
+      --bg-main: #0b0e14;
+      --bg-card: #131824;
+      --bg-card-hover: #1a2132;
+      --border: #252f44;
+      --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --accent-primary: #3b82f6;
-      --accent-right: #10b981;
-      --accent-left: #f59e0b;
-      --mut-base: #38bdf8;
-      --mut-maldito: #a855f7;
-      --mut-fortuna: #f59e0b;
+      --accent-base: #38bdf8;
+      --accent-maldito: #a855f7;
+      --accent-fortuna: #f59e0b;
+      --accent-master: #10b981;
     }
 
     * {
@@ -36,25 +33,31 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
     }
 
     header {
-      background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+      background: linear-gradient(135deg, #131824 0%, #1e1b4b 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px 24px;
-      margin-bottom: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: 1.5rem;
+      font-size: 1.75rem;
+      letter-spacing: 0.5px;
       background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -62,30 +65,31 @@
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       margin-top: 4px;
     }
 
-    .header-actions {
+    .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     button {
       background-color: #1e293b;
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 9px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
     }
 
     button:hover {
       background-color: #334155;
+      transform: translateY(-1px);
     }
 
     button.btn-primary {
@@ -98,353 +102,339 @@
     }
 
     button.btn-success {
-      background-color: rgba(16, 185, 129, 0.2);
-      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
       color: #6ee7b7;
     }
 
+    button.btn-success:hover {
+      background-color: rgba(16, 185, 129, 0.3);
+    }
+
     button.btn-danger {
-      background-color: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
+      background-color: rgba(220, 38, 38, 0.15);
+      border-color: rgba(220, 38, 38, 0.4);
       color: #fca5a5;
     }
 
-    .bases-bar {
+    button.btn-danger:hover {
+      background-color: rgba(220, 38, 38, 0.3);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background-color: rgba(11, 14, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background-color: #0b0e14;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-base), var(--accent-maldito), var(--accent-fortuna));
+      transition: width 0.3s ease;
+    }
+
+    .bases-nav {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
       align-items: center;
-      background-color: var(--bg-panel);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .base-tab {
-      padding: 8px 14px;
-      border-radius: 8px;
-      background-color: var(--bg-slot);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
     }
 
     .base-tab.active {
-      background-color: var(--accent-primary);
-      border-color: #60a5fa;
-      color: #fff;
+      background-color: var(--accent-base);
+      color: #0b0e14;
+      border-color: var(--accent-base);
     }
 
-    .base-toolbar {
+    .controls {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
       gap: 12px;
-      background-color: var(--bg-panel);
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
       margin-bottom: 20px;
-    }
-
-    .base-title-group {
-      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
     }
 
-    .base-title-input {
-      background-color: var(--bg-slot);
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
+      background-color: var(--bg-card);
       color: var(--text-main);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    .badge-info {
-      background-color: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
+    .search-box input:focus {
+      border-color: var(--accent-base);
     }
 
-    .floors-container {
+    .filters {
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .floor-card {
-      background-color: var(--bg-panel);
+    .filter-btn.active {
+      background-color: var(--accent-base);
+      color: #0b0e14;
+      border-color: var(--accent-base);
+    }
+
+    .floor-section {
+      background-color: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
     }
 
     .floor-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 16px;
     }
 
     .floor-title {
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--text-main);
     }
 
-    .floor-spec {
+    .floor-badge {
       font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background-color: #0b0e14;
       color: var(--text-muted);
+      border: 1px solid var(--border);
     }
 
-    /* Distribución visual de derecha a izquierda: Columna Derecha primero, Columna Izquierda después */
-    .columns-wrapper {
+    /* Distribución por piso: Derecha (1°) y luego Izquierda (2°) */
+    .floor-sides {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 768px) {
-      .columns-wrapper {
+    @media (max-width: 900px) {
+      .floor-sides {
         grid-template-columns: 1fr;
       }
     }
 
-    .side-column {
-      background-color: rgba(9, 13, 22, 0.55);
+    .side-box {
+      background-color: rgba(11, 14, 20, 0.55);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
 
-    .side-header {
+    .side-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.85rem;
       font-weight: 700;
-      padding-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
       border-bottom: 1px dashed var(--border);
     }
 
-    .side-header.right-label {
-      color: var(--accent-right);
+    .side-title.right {
+      color: var(--accent-master);
     }
 
-    .side-header.left-label {
-      color: var(--accent-left);
+    .side-title.left {
+      color: var(--accent-fortuna);
     }
 
-    .slot-card {
-      background-color: var(--bg-slot);
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-height: 76px;
-      justify-content: center;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .slot-card:hover {
-      background-color: var(--bg-slot-hover);
-      border-color: #475569;
+    .card:hover {
+      transform: translateY(-2px);
+      background-color: var(--bg-card-hover);
     }
 
-    .slot-card.filled {
-      border-left: 4px solid var(--mut-base);
+    .card.occupied {
+      border-color: var(--accent-base);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.12);
     }
 
-    .slot-card.filled.mut-maldito {
-      border-left-color: var(--mut-maldito);
+    .card.occupied.mut-maldito {
+      border-color: var(--accent-maldito);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.14);
     }
 
-    .slot-card.filled.mut-fortuna {
-      border-left-color: var(--mut-fortuna);
+    .card.occupied.mut-fortuna {
+      border-color: var(--accent-fortuna);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.14);
     }
 
-    .slot-top {
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-
-    .slot-pos {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background-color: #090d16;
-      padding: 2px 7px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-    }
-
-    .slot-order-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      background-color: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    .slot-order-badge.left-order {
-      color: #fcd34d;
-      background-color: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.3);
-    }
-
-    .slot-controls {
-      display: flex;
       gap: 4px;
     }
 
-    .btn-mini {
-      padding: 3px 7px;
-      font-size: 0.72rem;
-      border-radius: 5px;
-    }
-
-    .slot-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brainrot-name {
+    .spirit-id {
+      font-size: 0.75rem;
       font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--text-main);
+      color: var(--text-muted);
+      background: #0b0e14;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
     }
 
-    .brainrot-empty {
-      font-size: 0.85rem;
+    .mastery-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      cursor: pointer;
+    }
+
+    .spirit-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      border-bottom: 1px dashed var(--border);
+      padding: 6px 4px;
+      border-radius: 6px;
+      background-color: #0b0e14;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spirit-name:focus {
+      border-color: var(--accent-base);
+    }
+
+    .spirit-name.empty {
       color: #64748b;
+      font-weight: 500;
       font-style: italic;
     }
 
-    .tags {
-      display: flex;
+    .variants {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
-      align-items: center;
     }
 
-    .tag-mut {
+    .variant-btn {
+      padding: 6px 2px;
       font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
-      text-transform: uppercase;
-    }
-
-    .tag-base {
-      background-color: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-    }
-
-    .tag-maldito {
-      background-color: rgba(168, 85, 247, 0.2);
-      color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.4);
-    }
-
-    .tag-fortuna {
-      background-color: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-
-    .tag-lvl {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background-color: #090d16;
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.75);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal h2 {
-      font-size: 1.15rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .form-group input,
-    .form-group select {
-      background-color: var(--bg-slot);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 0.92rem;
+      text-align: center;
+      background-color: #0b0e14;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
     }
 
-    .modal-actions {
+    .variant-btn.base.active {
+      background-color: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-base);
+      color: #7dd3fc;
+    }
+
+    .variant-btn.maldito.active {
+      background-color: rgba(168, 85, 247, 0.2);
+      border-color: var(--accent-maldito);
+      color: #d8b4fe;
+    }
+
+    .variant-btn.fortuna.active {
+      background-color: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent-fortuna);
+      color: #fcd34d;
+    }
+
+    .card-footer {
       display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      flex: 1;
     }
 
     input[type="file"] {
@@ -455,122 +445,124 @@
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Gestor de Bases — Steal a Brainrot</h1>
-        <p class="subtitle">Llenado estricto de Derecha a Izquierda en todas las bases: P1 (5 Der → 5 Izq) • P2 (5 Der → 3 Izq) • P3 (5 Der → 5 Izq)</p>
+      <div class="header-top">
+        <div>
+          <h1>Gestor de Bases — Steal a Brainrot</h1>
+          <p class="subtitle">Estándar exacto en todas las bases (28 slots): P1 (5 Der → 5 Izq) • P2 (5 Der → 3 Izq) • P3 (5 Der → 5 Izq)</p>
+        </div>
+        <div class="actions">
+          <button class="btn-success" onclick="repackRightToLeft()">Compactar Der → Izq</button>
+          <button class="btn-primary" onclick="exportData()">Exportar JSON</button>
+          <button onclick="document.getElementById('importFile').click()">Importar JSON</button>
+          <input type="file" id="importFile" accept=".json" onchange="importData(event)" />
+          <button class="btn-danger" onclick="resetCurrentBase()">Vaciar Base</button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button class="btn-success" onclick="repackCurrentRightToLeft()">Compactar Derecha → Izquierda</button>
-        <button class="btn-primary" onclick="exportJSON()">Exportar JSON</button>
-        <button onclick="document.getElementById('importInput').click()">Importar JSON</button>
-        <input type="file" id="importInput" accept=".json" onchange="importJSON(event)" />
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Ocupación Base Actual</div>
+          <div class="stat-value" id="statTotal">0 / 28 (0%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" style="color: var(--accent-base);">Mutación Base</div>
+          <div class="stat-value" id="statBase">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" style="color: var(--accent-maldito);">Mutación Maldito</div>
+          <div class="stat-value" id="statMaldito">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" style="color: var(--accent-fortuna);">Mutación Fortuna</div>
+          <div class="stat-value" id="statFortuna">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" style="color: var(--accent-master);">Disponibles</div>
+          <div class="stat-value" id="statFree">28 / 28</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
       </div>
     </header>
 
-    <div class="bases-bar" id="basesBar"></div>
+    <div class="bases-nav" id="basesNav"></div>
 
-    <div class="base-toolbar">
-      <div class="base-title-group">
-        <input type="text" id="baseNameInput" class="base-title-input" onchange="renameCurrentBase(this.value)" />
-        <span class="badge-info" id="baseStatsBadge">Ocupados: 0 / 28</span>
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por nombre o posición (ej. P1, Der, #05) — clic en la tarjeta para escribir nombre..." oninput="renderFloors()" />
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-primary" onclick="quickAddAutoFill()">+ Agregar (Siguiente: Derecha → Izquierda)</button>
-        <button class="btn-danger" onclick="clearCurrentBase()">Vaciar Esta Base</button>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todos (28)</button>
+        <button class="filter-btn" data-filter="occupied" onclick="setFilter('occupied', this)">Ocupados</button>
+        <button class="filter-btn" data-filter="empty" onclick="setFilter('empty', this)">Vacíos</button>
+        <button class="filter-btn" data-filter="Base" onclick="setFilter('Base', this)">Base</button>
+        <button class="filter-btn" data-filter="Maldito" onclick="setFilter('Maldito', this)">Maldito</button>
+        <button class="filter-btn" data-filter="Fortuna" onclick="setFilter('Fortuna', this)">Fortuna</button>
       </div>
     </div>
 
-    <div class="floors-container" id="floorsContainer"></div>
-  </div>
-
-  <!-- Modal de Edición -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal">
-      <h2 id="modalTitle">Editar Pedestal</h2>
-      <div class="form-group">
-        <label>Nombre del Brainrot (dejar vacío para liberar pedestal)</label>
-        <input type="text" id="editName" placeholder="Ej. Tralalero Tralala..." />
-      </div>
-      <div class="form-group">
-        <label>Mutación</label>
-        <select id="editMutation">
-          <option value="Base">Base</option>
-          <option value="Maldito">Maldito</option>
-          <option value="Fortuna">Fortuna</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Nivel (1 - 5)</label>
-        <select id="editLevel">
-          <option value="1">Nivel 1</option>
-          <option value="2">Nivel 2</option>
-          <option value="3">Nivel 3</option>
-          <option value="4">Nivel 4</option>
-          <option value="5">Nivel 5</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-danger" onclick="clearEditingSlot()">Vaciar</button>
-        <button onclick="closeModal()">Cancelar</button>
-        <button class="btn-primary" onclick="saveSlotEdit()">Guardar</button>
-      </div>
-    </div>
+    <div id="floorsWrapper"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'sab_bases_tracker_28_rtl_v3';
+    const STORAGE_KEY = 'sab_bases_card_design_v1';
+    let currentFilter = 'all';
 
     // Estructura estricta de llenado de DERECHA a IZQUIERDA en TODAS las bases:
-    // Piso 1: 5 derecha (orden 1..5), luego 5 izquierda (orden 6..10)
-    // Piso 2: 5 derecha (orden 11..15), luego 3 izquierda (orden 16..18)
-    // Piso 3: 5 derecha (orden 19..23), luego 5 izquierda (orden 24..28)
-    const FLOOR_LAYOUTS = [
+    // Piso 1: 5 derecha (1..5), 5 izquierda (6..10)
+    // Piso 2: 5 derecha (11..15), 3 izquierda (16..18)
+    // Piso 3: 5 derecha (19..23), 5 izquierda (24..28)
+    const FLOOR_CONFIG = [
       { floor: 1, title: 'Primer Piso', rightCount: 5, leftCount: 5 },
       { floor: 2, title: 'Segundo Piso', rightCount: 5, leftCount: 3 },
       { floor: 3, title: 'Tercer Piso', rightCount: 5, leftCount: 5 }
     ];
 
-    function buildStrictSlots(existingSlots = []) {
-      const strictSlots = [];
-      let idx = 0;
-      for (const cfg of FLOOR_LAYOUTS) {
-        // 1° Derecha (1..5)
+    function padNum(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function buildStrictSlots(existing = []) {
+      const slots = [];
+      let order = 1;
+      for (const cfg of FLOOR_CONFIG) {
         for (let r = 1; r <= cfg.rightCount; r++) {
-          const prev = existingSlots[idx] || {};
-          strictSlots.push({
+          const prev = existing[order - 1] || {};
+          slots.push({
+            order: order,
             floor: cfg.floor,
             side: 'right',
             pos: r,
-            orderNum: idx + 1,
             name: prev.name || '',
             mutation: prev.mutation || 'Base',
             level: prev.level || 1
           });
-          idx++;
+          order++;
         }
-        // 2° Izquierda (1..5 o 1..3)
         for (let l = 1; l <= cfg.leftCount; l++) {
-          const prev = existingSlots[idx] || {};
-          strictSlots.push({
+          const prev = existing[order - 1] || {};
+          slots.push({
+            order: order,
             floor: cfg.floor,
             side: 'left',
             pos: l,
-            orderNum: idx + 1,
             name: prev.name || '',
             mutation: prev.mutation || 'Base',
             level: prev.level || 1
           });
-          idx++;
+          order++;
         }
       }
-      return strictSlots;
+      return slots;
     }
 
-    function createBase(name, existingSlots = []) {
+    function createBase(name, existing = []) {
       return {
         id: 'base_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: name,
-        slots: buildStrictSlots(existingSlots)
+        slots: buildStrictSlots(existing)
       };
     }
 
@@ -591,75 +583,14 @@
         }
       } catch (e) {}
 
-      const defaultBases = [];
+      const bases = [];
       for (let i = 1; i <= 9; i++) {
-        defaultBases.push(createBase(`Base ${i}`));
+        bases.push(createBase(`Base ${i}`));
       }
-      return { bases: defaultBases, activeIndex: 0 };
+      return { bases, activeIndex: 0 };
     }
 
     let state = loadState();
-    let editingSlotIndex = null;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function repackCurrentRightToLeft() {
-      const base = getCurrentBase();
-      const filledItems = base.slots
-        .filter(s => s.name && s.name.trim() !== '')
-        .map(s => ({ name: s.name, mutation: s.mutation, level: s.level }));
-
-      base.slots = buildStrictSlots(filledItems);
-      saveState();
-      renderAll();
-    }
-
-    function selectBase(index) {
-      state.activeIndex = index;
-      saveState();
-      renderAll();
-    }
-
-    function addBase() {
-      const nextNum = state.bases.length + 1;
-      state.bases.push(createBase(`Base ${nextNum}`));
-      state.activeIndex = state.bases.length - 1;
-      saveState();
-      renderAll();
-    }
-
-    function deleteCurrentBase() {
-      if (state.bases.length <= 1) {
-        alert('Debe existir al menos una base.');
-        return;
-      }
-      if (confirm(`¿Eliminar "${state.bases[state.activeIndex].name}"?`)) {
-        state.bases.splice(state.activeIndex, 1);
-        state.activeIndex = Math.max(0, state.activeIndex - 1);
-        saveState();
-        renderAll();
-      }
-    }
-
-    function renameCurrentBase(newName) {
-      const trimmed = newName.trim();
-      if (trimmed) {
-        state.bases[state.activeIndex].name = trimmed;
-        saveState();
-        renderBasesBar();
-      }
-    }
-
-    function clearCurrentBase() {
-      const base = state.bases[state.activeIndex];
-      if (confirm(`¿Vaciar todos los 28 pedestales de "${base.name}"?`)) {
-        base.slots = buildStrictSlots([]);
-        saveState();
-        renderAll();
-      }
-    }
 
     function getCurrentBase() {
       const base = state.bases[state.activeIndex];
@@ -669,134 +600,86 @@
       return base;
     }
 
-    function renderBasesBar() {
-      const bar = document.getElementById('basesBar');
-      bar.innerHTML = '';
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
 
-      state.bases.forEach((b, idx) => {
-        const filled = b.slots.filter(s => s.name.trim() !== '').length;
-        const btn = document.createElement('button');
-        btn.className = `base-tab ${idx === state.activeIndex ? 'active' : ''}`;
-        btn.textContent = `${b.name} (${filled}/28)`;
-        btn.onclick = () => selectBase(idx);
-        bar.appendChild(btn);
-      });
+    function selectBase(idx) {
+      state.activeIndex = idx;
+      saveState();
+      renderAll();
+    }
 
-      const addBtn = document.createElement('button');
-      addBtn.textContent = '+ Nueva Base';
-      addBtn.onclick = addBase;
-      bar.appendChild(addBtn);
+    function addBase() {
+      const num = state.bases.length + 1;
+      state.bases.push(createBase(`Base ${num}`));
+      state.activeIndex = state.bases.length - 1;
+      saveState();
+      renderAll();
+    }
 
-      if (state.bases.length > 1) {
-        const delBtn = document.createElement('button');
-        delBtn.className = 'btn-danger';
-        delBtn.textContent = 'Eliminar Base Actual';
-        delBtn.onclick = deleteCurrentBase;
-        bar.appendChild(delBtn);
+    function renameBase() {
+      const base = getCurrentBase();
+      const nuevo = prompt('Nuevo nombre para esta base:', base.name);
+      if (nuevo && nuevo.trim()) {
+        base.name = nuevo.trim();
+        saveState();
+        renderBasesNav();
       }
     }
 
-    function renderFloors() {
+    function deleteCurrentBase() {
+      if (state.bases.length <= 1) {
+        alert('Debe quedar al menos una base.');
+        return;
+      }
       const base = getCurrentBase();
-      document.getElementById('baseNameInput').value = base.name;
-      const filledCount = base.slots.filter(s => s.name.trim() !== '').length;
-      document.getElementById('baseStatsBadge').textContent = `Ocupados: ${filledCount} / 28`;
-
-      const container = document.getElementById('floorsContainer');
-      container.innerHTML = '';
-
-      FLOOR_LAYOUTS.forEach(cfg => {
-        const floorCard = document.createElement('div');
-        floorCard.className = 'floor-card';
-
-        const floorSlots = base.slots
-          .map((slot, globalIndex) => ({ ...slot, globalIndex }))
-          .filter(s => s.floor === cfg.floor);
-
-        const rightSlots = floorSlots.filter(s => s.side === 'right');
-        const leftSlots = floorSlots.filter(s => s.side === 'left');
-
-        const firstRightOrder = rightSlots[0].orderNum;
-        const lastRightOrder = rightSlots[rightSlots.length - 1].orderNum;
-        const firstLeftOrder = leftSlots[0].orderNum;
-        const lastLeftOrder = leftSlots[leftSlots.length - 1].orderNum;
-
-        // Columna 1: DERECHA (se llena primero) -> Columna 2: IZQUIERDA (se llena después)
-        floorCard.innerHTML = `
-          <div class="floor-header">
-            <span class="floor-title">${cfg.title} (Piso ${cfg.floor})</span>
-            <span class="floor-spec">1° Derecha (${cfg.rightCount}) → 2° Izquierda (${cfg.leftCount})</span>
-          </div>
-          <div class="columns-wrapper">
-            <div class="side-column" id="floor-${cfg.floor}-right">
-              <div class="side-header right-label">
-                <span>1° LADO DERECHO (${cfg.rightCount})</span>
-                <span>Slots #${firstRightOrder} → #${lastRightOrder}</span>
-              </div>
-            </div>
-            <div class="side-column" id="floor-${cfg.floor}-left">
-              <div class="side-header left-label">
-                <span>2° LADO IZQUIERDO (${cfg.leftCount})</span>
-                <span>Slots #${firstLeftOrder} → #${lastLeftOrder}</span>
-              </div>
-            </div>
-          </div>
-        `;
-
-        container.appendChild(floorCard);
-
-        const rightCol = floorCard.querySelector(`#floor-${cfg.floor}-right`);
-        const leftCol = floorCard.querySelector(`#floor-${cfg.floor}-left`);
-
-        rightSlots.forEach(slot => rightCol.appendChild(createSlotElement(slot)));
-        leftSlots.forEach(slot => leftCol.appendChild(createSlotElement(slot)));
-      });
+      if (confirm(`¿Eliminar "${base.name}"?`)) {
+        state.bases.splice(state.activeIndex, 1);
+        state.activeIndex = Math.max(0, state.activeIndex - 1);
+        saveState();
+        renderAll();
+      }
     }
 
-    function createSlotElement(slot) {
-      const hasItem = slot.name && slot.name.trim() !== '';
-      const mutClass = slot.mutation === 'Maldito' ? 'mut-maldito' : slot.mutation === 'Fortuna' ? 'mut-fortuna' : '';
-      const tagClass = slot.mutation === 'Maldito' ? 'tag-maldito' : slot.mutation === 'Fortuna' ? 'tag-fortuna' : 'tag-base';
-
-      const div = document.createElement('div');
-      div.className = `slot-card ${hasItem ? 'filled ' + mutClass : ''}`;
-
-      const sideLabel = slot.side === 'right' ? 'Der' : 'Izq';
-      const orderBadgeClass = slot.side === 'left' ? 'slot-order-badge left-order' : 'slot-order-badge';
-
-      div.innerHTML = `
-        <div class="slot-top">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span class="${orderBadgeClass}">Orden #${slot.orderNum}</span>
-            <span class="slot-pos">P${slot.floor} • ${sideLabel} #${slot.pos}</span>
-          </div>
-          <div class="slot-controls">
-            <button class="btn-mini" title="Mover antes en orden (Der → Izq)" onclick="swapAdjacent(${slot.globalIndex}, -1)">↑</button>
-            <button class="btn-mini" title="Mover después en orden (Der → Izq)" onclick="swapAdjacent(${slot.globalIndex}, 1)">↓</button>
-            <button class="btn-mini btn-primary" onclick="openEditModal(${slot.globalIndex})">Editar</button>
-          </div>
-        </div>
-        <div class="slot-body">
-          ${
-            hasItem
-              ? `<span class="brainrot-name">${escapeHtml(slot.name)}</span>
-                 <div class="tags">
-                   <span class="tag-mut ${tagClass}">${slot.mutation}</span>
-                   <span class="tag-lvl">Nv.${slot.level}</span>
-                 </div>`
-              : `<span class="brainrot-empty">Pedestal vacío</span>`
-          }
-        </div>
-      `;
-      return div;
+    function updateSlotName(index, text) {
+      const base = getCurrentBase();
+      base.slots[index].name = text.trim();
+      saveState();
+      renderBasesNav();
+      renderFloors();
     }
 
-    function swapAdjacent(index, delta) {
+    function setSlotMutation(index, mut) {
+      const base = getCurrentBase();
+      base.slots[index].mutation = mut;
+      saveState();
+      renderFloors();
+    }
+
+    function cycleLevel(index) {
+      const base = getCurrentBase();
+      base.slots[index].level = (base.slots[index].level % 5) + 1;
+      saveState();
+      renderFloors();
+    }
+
+    function clearSlot(index) {
+      const base = getCurrentBase();
+      base.slots[index].name = '';
+      base.slots[index].mutation = 'Base';
+      base.slots[index].level = 1;
+      saveState();
+      renderAll();
+    }
+
+    function swapSlots(index, delta) {
       const base = getCurrentBase();
       const target = index + delta;
       if (target < 0 || target >= base.slots.length) return;
 
-      const temp = {
+      const tmp = {
         name: base.slots[index].name,
         mutation: base.slots[index].mutation,
         level: base.slots[index].level
@@ -805,72 +688,197 @@
       base.slots[index].mutation = base.slots[target].mutation;
       base.slots[index].level = base.slots[target].level;
 
-      base.slots[target].name = temp.name;
-      base.slots[target].mutation = temp.mutation;
-      base.slots[target].level = temp.level;
+      base.slots[target].name = tmp.name;
+      base.slots[target].mutation = tmp.mutation;
+      base.slots[target].level = tmp.level;
 
       saveState();
       renderAll();
     }
 
-    function quickAddAutoFill() {
+    function repackRightToLeft() {
       const base = getCurrentBase();
-      // Busca el primer espacio vacío siguiendo estrictamente:
-      // P1 Der 1..5 -> P1 Izq 1..5 -> P2 Der 1..5 -> P2 Izq 1..3 -> P3 Der 1..5 -> P3 Izq 1..5
-      const nextEmptyIdx = base.slots.findIndex(s => !s.name || s.name.trim() === '');
-      if (nextEmptyIdx === -1) {
-        alert('Esta base ya tiene sus 28 pedestales llenos.');
-        return;
+      const filled = base.slots
+        .filter(s => s.name && s.name.trim() !== '')
+        .map(s => ({ name: s.name, mutation: s.mutation, level: s.level }));
+      base.slots = buildStrictSlots(filled);
+      saveState();
+      renderAll();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFloors();
+    }
+
+    function updateStats() {
+      const base = getCurrentBase();
+      let occupied = 0;
+      let countBase = 0;
+      let countMaldito = 0;
+      let countFortuna = 0;
+
+      base.slots.forEach(s => {
+        if (s.name && s.name.trim() !== '') {
+          occupied++;
+          if (s.mutation === 'Base') countBase++;
+          if (s.mutation === 'Maldito') countMaldito++;
+          if (s.mutation === 'Fortuna') countFortuna++;
+        }
+      });
+
+      const pct = Math.round((occupied / 28) * 100);
+      document.getElementById('statTotal').textContent = `${occupied} / 28 (${pct}%)`;
+      document.getElementById('statBase').textContent = countBase;
+      document.getElementById('statMaldito').textContent = countMaldito;
+      document.getElementById('statFortuna').textContent = countFortuna;
+      document.getElementById('statFree').textContent = `${28 - occupied} / 28`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function renderBasesNav() {
+      const nav = document.getElementById('basesNav');
+      nav.innerHTML = '';
+
+      state.bases.forEach((b, idx) => {
+        const count = b.slots.filter(s => s.name && s.name.trim() !== '').length;
+        const btn = document.createElement('button');
+        btn.className = `base-tab ${idx === state.activeIndex ? 'active' : ''}`;
+        btn.textContent = `${b.name} (${count}/28)`;
+        btn.onclick = () => selectBase(idx);
+        nav.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn-primary';
+      addBtn.textContent = '+ Nueva Base';
+      addBtn.onclick = addBase;
+      nav.appendChild(addBtn);
+
+      const renameBtn = document.createElement('button');
+      renameBtn.textContent = 'Renombrar';
+      renameBtn.onclick = renameBase;
+      nav.appendChild(renameBtn);
+
+      if (state.bases.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Eliminar Base';
+        delBtn.onclick = deleteCurrentBase;
+        nav.appendChild(delBtn);
       }
-      openEditModal(nextEmptyIdx);
     }
 
-    function openEditModal(index) {
-      editingSlotIndex = index;
+    function matchesFilterAndSearch(slot, query) {
+      const isFilled = slot.name && slot.name.trim() !== '';
+
+      if (currentFilter === 'occupied' && !isFilled) return false;
+      if (currentFilter === 'empty' && isFilled) return false;
+      if ((currentFilter === 'Base' || currentFilter === 'Maldito' || currentFilter === 'Fortuna') && (!isFilled || slot.mutation !== currentFilter)) {
+        return false;
+      }
+
+      if (query) {
+        const sideText = slot.side === 'right' ? 'derecha der' : 'izquierda izq';
+        const haystack = `#${padNum(slot.order)} p${slot.floor} ${sideText} ${slot.name} ${slot.mutation}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+
+      return true;
+    }
+
+    function createCard(slot, index) {
+      const isFilled = slot.name && slot.name.trim() !== '';
+      const mutClass = isFilled
+        ? (slot.mutation === 'Maldito' ? 'occupied mut-maldito' : slot.mutation === 'Fortuna' ? 'occupied mut-fortuna' : 'occupied')
+        : '';
+
+      const sideTag = slot.side === 'right' ? 'Der' : 'Izq';
+      const card = document.createElement('div');
+      card.className = `card ${mutClass}`;
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="spirit-id">#${padNum(slot.order)} • ${sideTag} ${slot.pos}</span>
+          <span class="mastery-badge" title="Clic para cambiar nivel" onclick="cycleLevel(${index})">Nv.${slot.level}</span>
+        </div>
+        <div class="spirit-name ${isFilled ? '' : 'empty'}"
+             contenteditable="true"
+             onfocus="if(this.classList.contains('empty')){this.textContent='';this.classList.remove('empty');}"
+             onblur="updateSlotName(${index}, this.textContent)"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${isFilled ? escapeHtml(slot.name) : 'Pedestal vacío...'}</div>
+        <div class="variants">
+          <button class="variant-btn base ${slot.mutation === 'Base' ? 'active' : ''}" onclick="setSlotMutation(${index}, 'Base')">Base</button>
+          <button class="variant-btn maldito ${slot.mutation === 'Maldito' ? 'active' : ''}" onclick="setSlotMutation(${index}, 'Maldito')">Maldito</button>
+          <button class="variant-btn fortuna ${slot.mutation === 'Fortuna' ? 'active' : ''}" onclick="setSlotMutation(${index}, 'Fortuna')">Fortuna</button>
+        </div>
+        <div class="card-footer">
+          <button class="mini-btn" title="Mover antes (Der → Izq)" onclick="swapSlots(${index}, -1)">←</button>
+          <button class="mini-btn" title="Mover después (Der → Izq)" onclick="swapSlots(${index}, 1)">→</button>
+          <button class="mini-btn btn-danger" title="Vaciar pedestal" onclick="clearSlot(${index})">Vaciar</button>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderFloors() {
       const base = getCurrentBase();
-      const slot = base.slots[index];
-      const sideText = slot.side === 'right' ? 'Derecha' : 'Izquierda';
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const wrapper = document.getElementById('floorsWrapper');
+      wrapper.innerHTML = '';
 
-      document.getElementById('modalTitle').textContent = `Orden #${slot.orderNum} • Piso ${slot.floor} (${sideText} #${slot.pos})`;
-      document.getElementById('editName').value = slot.name || '';
-      document.getElementById('editMutation').value = slot.mutation || 'Base';
-      document.getElementById('editLevel').value = String(slot.level || 1);
+      FLOOR_CONFIG.forEach(cfg => {
+        const floorSlots = base.slots
+          .map((s, idx) => ({ slot: s, idx }))
+          .filter(item => item.slot.floor === cfg.floor);
 
-      document.getElementById('editModal').classList.add('open');
-      setTimeout(() => document.getElementById('editName').focus(), 50);
+        const rightItems = floorSlots.filter(item => item.slot.side === 'right' && matchesFilterAndSearch(item.slot, query));
+        const leftItems = floorSlots.filter(item => item.slot.side === 'left' && matchesFilterAndSearch(item.slot, query));
+
+        const totalRight = floorSlots.filter(item => item.slot.side === 'right');
+        const totalLeft = floorSlots.filter(item => item.slot.side === 'left');
+
+        const section = document.createElement('div');
+        section.className = 'floor-section';
+
+        section.innerHTML = `
+          <div class="floor-header">
+            <span class="floor-title">${cfg.title} (Piso ${cfg.floor})</span>
+            <span class="floor-badge">1° Derecha (${cfg.rightCount}) → 2° Izquierda (${cfg.leftCount})</span>
+          </div>
+          <div class="floor-sides">
+            <div class="side-box">
+              <div class="side-title right">
+                <span>1° Lado Derecho (${cfg.rightCount})</span>
+                <span>Slots #${padNum(totalRight[0].slot.order)} – #${padNum(totalRight[totalRight.length - 1].slot.order)}</span>
+              </div>
+              <div class="grid" id="grid-p${cfg.floor}-right"></div>
+            </div>
+            <div class="side-box">
+              <div class="side-title left">
+                <span>2° Lado Izquierdo (${cfg.leftCount})</span>
+                <span>Slots #${padNum(totalLeft[0].slot.order)} – #${padNum(totalLeft[totalLeft.length - 1].slot.order)}</span>
+              </div>
+              <div class="grid" id="grid-p${cfg.floor}-left"></div>
+            </div>
+          </div>
+        `;
+
+        wrapper.appendChild(section);
+
+        const rightGrid = section.querySelector(`#grid-p${cfg.floor}-right`);
+        const leftGrid = section.querySelector(`#grid-p${cfg.floor}-left`);
+
+        rightItems.forEach(item => rightGrid.appendChild(createCard(item.slot, item.idx)));
+        leftItems.forEach(item => leftGrid.appendChild(createCard(item.slot, item.idx)));
+      });
     }
 
-    function closeModal() {
-      document.getElementById('editModal').classList.remove('open');
-      editingSlotIndex = null;
-    }
-
-    function saveSlotEdit() {
-      if (editingSlotIndex === null) return;
-      const base = getCurrentBase();
-      base.slots[editingSlotIndex].name = document.getElementById('editName').value.trim();
-      base.slots[editingSlotIndex].mutation = document.getElementById('editMutation').value;
-      base.slots[editingSlotIndex].level = parseInt(document.getElementById('editLevel').value, 10) || 1;
-
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    function clearEditingSlot() {
-      if (editingSlotIndex === null) return;
-      const base = getCurrentBase();
-      base.slots[editingSlotIndex].name = '';
-      base.slots[editingSlotIndex].mutation = 'Base';
-      base.slots[editingSlotIndex].level = 1;
-
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    function exportData() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -879,7 +887,7 @@
       URL.revokeObjectURL(url);
     }
 
-    function importJSON(event) {
+    function importData(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -892,15 +900,12 @@
               name: b.name || `Base ${i + 1}`,
               slots: buildStrictSlots(b.slots || [])
             }));
-            state = {
-              bases: imported.bases,
-              activeIndex: 0
-            };
+            state = { bases: imported.bases, activeIndex: 0 };
             saveState();
             renderAll();
-            alert('Bases importadas con orden estricto de Derecha a Izquierda (5-5 / 5-3 / 5-5).');
+            alert('Bases importadas con la estructura exacta 5-5 / 5-3 / 5-5 (Derecha → Izquierda).');
           } else {
-            alert('Formato de archivo JSON inválido.');
+            alert('El archivo JSON no tiene el formato válido.');
           }
         } catch (err) {
           alert('Error al leer el archivo JSON.');
@@ -908,6 +913,15 @@
       };
       reader.readAsText(file);
       event.target.value = '';
+    }
+
+    function resetCurrentBase() {
+      const base = getCurrentBase();
+      if (confirm(`¿Seguro que deseas vaciar todos los 28 pedestales de "${base.name}"?`)) {
+        base.slots = buildStrictSlots([]);
+        saveState();
+        renderAll();
+      }
     }
 
     function escapeHtml(text) {
@@ -919,7 +933,8 @@
     }
 
     function renderAll() {
-      renderBasesBar();
+      updateStats();
+      renderBasesNav();
       renderFloors();
     }
 
