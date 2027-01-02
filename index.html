@@ -486,7 +486,7 @@
       <div class="tabs">
         <button type="button" id="tab-accounts" onclick="switchTab('accounts')" class="tab-btn active">👤 Por Cuenta (Base)</button>
         <button type="button" id="tab-global" onclick="switchTab('global')" class="tab-btn">🌐 Todos Mis Brainrots</button>
-        <button type="button" id="tab-catalog" onclick="switchTab('catalog')" class="tab-btn">📚 Catálogo 77 Eternals</button>
+        <button type="button" id="tab-catalog" onclick="switchTab('catalog')" class="tab-btn">📚 Catálogo 87 Eternals</button>
         <button type="button" id="tab-radar" onclick="switchTab('radar')" class="tab-btn">🧭 Mapa Rápido</button>
       </div>
     </div>
@@ -508,7 +508,7 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Únicos Desbloqueados</div>
-        <div id="stat-unique" class="stat-val" style="color:#fbbf24;">0 / 77</div>
+        <div id="stat-unique" class="stat-val" style="color:#fbbf24;">0 / 87</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Producción Base Global</div>
@@ -626,7 +626,7 @@
           <option value="exact-duplicates">Misma mutación repetida (>1)</option>
         </select>
         <select id="global-sort" onchange="renderGlobalInventory()">
-          <option value="id-asc">Orden: # ID (229 → 305)</option>
+          <option value="id-asc">Orden: # ID (229 → 315)</option>
           <option value="qty-desc">Orden: Mayor cantidad</option>
           <option value="income-desc">Orden: Mayor $/s</option>
         </select>
@@ -643,7 +643,7 @@
         <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar Eternal por #, nombre, piso o cuenta..." style="flex:1;min-width:180px;" />
         <select id="catalog-mutation-filter" onchange="renderCatalog()" style="width:auto;"></select>
         <select id="catalog-filter" onchange="renderCatalog()" style="width:auto;">
-          <option value="all">Todos (77)</option>
+          <option value="all">Todos (87)</option>
           <option value="owned">Solo conseguidos</option>
           <option value="missing">Faltantes</option>
         </select>
@@ -837,7 +837,7 @@
       { id: 241, name: "Pavoloco", income: 62 },
       { id: 242, name: "El Crunchador", income: 63 },
       { id: 243, name: "Croissantini et Caffettino", income: 65 },
-      { id: 244, name: "Gigalitraktos Spidorobos", income: 66 },
+      { id: 244, name: "Gigalitraktos Spidorobos", income: 68 },
       { id: 245, name: "Burguro dan Fryuro", income: 70 },
       { id: 246, name: "Galaxio Astro", income: 71 },
       { id: 247, name: "Gattino e Mortosso", income: 72 },
@@ -852,7 +852,7 @@
       { id: 256, name: "Santatini el Treeetini", income: 84 },
       { id: 257, name: "Bearini Plammini Guardini", income: 85 },
       { id: 258, name: "Krabaracade", income: 85 },
-      { id: 259, name: "Gargorion", income: 86 },
+      { id: 259, name: "Gargorion", income: 88 },
       { id: 260, name: "DiggoBlock", income: 87 },
       { id: 261, name: "Fishini Mechinini", income: 90 },
       { id: 262, name: "Tralaledon", income: 91 },
@@ -867,7 +867,7 @@
       { id: 271, name: "Lady Pegasina", income: 105 },
       { id: 272, name: "Web O Crow", income: 108 },
       { id: 273, name: "Fumino Gearzino", income: 110 },
-      { id: 274, name: "Giraffzilla", income: 115 },
+      { id: 274, name: "Giraffzilla", income: 116 },
       { id: 275, name: "El Grim Reaparo", income: 117 },
       { id: 276, name: "Titanocchio", income: 120 },
       { id: 277, name: "Capitano Mortarino", income: 123 },
@@ -886,7 +886,7 @@
       { id: 290, name: "Antoni Strongoni", income: 157 },
       { id: 291, name: "Bullzilla", income: 160 },
       { id: 292, name: "Frizzooka", income: 163 },
-      { id: 293, name: "Jetzilla", income: 165 },
+      { id: 293, name: "Jetzilla", income: 166 },
       { id: 294, name: "Snowmini Mechinini", income: 167 },
       { id: 295, name: "Mecha Traladone", income: 170 },
       { id: 296, name: "Sleighbearo", income: 173 },
@@ -894,11 +894,21 @@
       { id: 298, name: "Jackosaurus", income: 177 },
       { id: 299, name: "Los Gigalitraktos", income: 180 },
       { id: 300, name: "Gorillatron", income: 183 },
-      { id: 301, name: "Iceberry Mammoth", income: 185 },
+      { id: 301, name: "Iceberry Mammoth", income: 186 },
       { id: 302, name: "Spectrella", income: 187 },
       { id: 303, name: "Marionarch", income: 190 },
       { id: 304, name: "Il Jackoleros", income: 195 },
-      { id: 305, name: "Il Maledettones", income: 200 }
+      { id: 305, name: "Il Maledettones", income: 200 },
+      { id: 306, name: "Jingle Deer", income: 56 },
+      { id: 307, name: "Cookie e Milky", income: 74 },
+      { id: 308, name: "Gingerex", income: 92 },
+      { id: 309, name: "Disco King 2027", income: 100 },
+      { id: 310, name: "Bearini Polarini Guardini", income: 118 },
+      { id: 311, name: "Croissantini Santamarini", income: 142 },
+      { id: 312, name: "Frosty Griffone", income: 148 },
+      { id: 313, name: "Garbagdeer", income: 154 },
+      { id: 314, name: "Gigaclaus Spidorobos", income: 166 },
+      { id: 315, name: "Ho Ho Skelebone", income: 182 }
     ];
 
     const MUTATIONS = [
@@ -914,11 +924,6 @@
     function getBaseFloorLayout(capacity) {
       const cap = Math.max(0, Number(capacity || 0));
 
-      // Distribución estándar de 28 slots:
-      // Piso 1: 5 derecha / 5 izquierda (10)
-      // Piso 2: 5 derecha / 3 izquierda (8)
-      // Piso 3: 5 derecha / 5 izquierda (10)
-      // Si la capacidad es 34 (28 + 6), el Sótano tiene 3 derecha / 3 izquierda (6 slots)
       if (cap >= 28) {
         const basementTotal = cap - 28;
         const basementRight = Math.min(3, basementTotal);
@@ -931,7 +936,6 @@
         };
       }
 
-      // Por debajo de 28: llena de derecha a izquierda por piso (Piso 1 -> Piso 2 -> Piso 3)
       const p1Total = Math.min(10, cap);
       const p1Right = Math.min(5, p1Total);
       const p1Left = Math.max(0, p1Total - 5);
@@ -1113,7 +1117,7 @@
       });
 
       document.getElementById("stat-total-units").textContent = totalUnits;
-      document.getElementById("stat-unique").textContent = `${uniqueIds.size} / 77`;
+      document.getElementById("stat-unique").textContent = `${uniqueIds.size} / ${ETERNALS_DATA.length}`;
       document.getElementById("stat-income").textContent = `$${totalIncome.toLocaleString()} M/s`;
     }
 
